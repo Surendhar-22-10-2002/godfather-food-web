@@ -1,0 +1,385 @@
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -480px 0;
+  }
+  100% {
+    background-position: 480px 0;
+  }
+}
+
+@keyframes soft-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes float-soft {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--float-rotate, 0deg));
+  }
+  50% {
+    transform: translateY(-10px) rotate(var(--float-rotate, 0deg));
+  }
+}
+
+/* Lucide icon line-draw: each shape starts offset past its visible length
+   (160 units covers every 24px Lucide shape) and settles back to fully drawn. */
+@keyframes icon-draw {
+  0% {
+    stroke-dashoffset: 160;
+    stroke-opacity: 0;
+  }
+  45% {
+    stroke-opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    stroke-opacity: 1;
+  }
+}
+
+@keyframes line-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes badge-pop {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.5;
+  }
+  60% {
+    transform: scale(1.14);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes btn-confirm {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.045);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@layer utilities {
+  .animate-fade-up {
+    animation: fade-up 0.7s var(--ease-lux) both;
+  }
+
+  .animate-shimmer {
+    background: linear-gradient(
+      90deg,
+      rgba(243, 235, 217, 0.55) 0%,
+      rgba(255, 255, 255, 0.9) 50%,
+      rgba(243, 235, 217, 0.55) 100%
+    );
+    background-size: 480px 100%;
+    animation: shimmer 1.6s linear infinite;
+  }
+
+  .animate-soft-pulse {
+    animation: soft-pulse 2.4s ease-in-out infinite;
+  }
+
+  .animate-spin-slow {
+    animation: spin-slow 18s linear infinite;
+  }
+
+  .animate-marquee {
+    animation: marquee 34s linear infinite;
+  }
+
+  .animate-float-soft {
+    animation: float-soft 6s ease-in-out infinite;
+  }
+
+  .animate-badge-pop {
+    animation: badge-pop 0.34s var(--ease-lux) both;
+  }
+
+  .animate-btn-confirm {
+    animation: btn-confirm 0.36s var(--ease-lux);
+  }
+
+  .animate-page-in {
+    animation: page-in 0.42s ease-out both;
+  }
+
+  .delay-1 {
+    animation-delay: 90ms;
+  }
+  .delay-2 {
+    animation-delay: 180ms;
+  }
+  .delay-3 {
+    animation-delay: 270ms;
+  }
+  .delay-4 {
+    animation-delay: 360ms;
+  }
+
+  /* ------------------------------------------------------------------
+     Icon micro-interactions
+     Add .icon-hover to a button/link (or use .btn / .icon-btn) and
+     .icon-field to a search field wrapper. Only shapes inside those
+     triggers are drawn in, so decorative/inline icons stay still.
+     ------------------------------------------------------------------ */
+  :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field) svg.lucide {
+    transform-origin: center;
+    transition: transform 0.32s var(--ease-lux);
+  }
+
+  /* Multi-shape icons draw one stroke after another. */
+  :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field) svg.lucide > :nth-child(2) {
+    animation-delay: 55ms;
+  }
+  :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field) svg.lucide > :nth-child(3) {
+    animation-delay: 110ms;
+  }
+  :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field) svg.lucide > :nth-child(4) {
+    animation-delay: 165ms;
+  }
+
+  /* Search: lens first, then the handle settles into position. */
+  :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field) svg.lucide-search > :first-child {
+    animation-delay: 85ms;
+    transition: transform 0.3s var(--ease-lux);
+  }
+  :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field) svg.lucide-search > :nth-child(2) {
+    animation-delay: 0ms;
+  }
+
+  /* Bag: the handle lifts slightly while the outline redraws. */
+  :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field) svg.lucide-shopping-bag > :first-child {
+    transition: transform 0.3s var(--ease-lux);
+  }
+
+  /* Animated hamburger lines in the app header. */
+  .menu-toggle-lines > span {
+    transform-origin: right center;
+    transition: transform 0.32s var(--ease-lux), opacity 0.2s ease;
+  }
+
+  @media (hover: hover) {
+    :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field):is(:hover, :focus-visible) svg.lucide
+      :is(path, circle, line, polyline, polygon, rect, ellipse) {
+      stroke-dasharray: 160;
+      animation-name: icon-draw;
+      animation-duration: 0.46s;
+      animation-timing-function: var(--ease-lux);
+      animation-fill-mode: both;
+    }
+
+    :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field):is(:hover, :focus-visible) .lucide-arrow-right {
+      transform: translateX(3px);
+    }
+    :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field):is(:hover, :focus-visible) .lucide-arrow-up-right {
+      transform: translate(2px, -2px);
+    }
+    :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field):is(:hover, :focus-visible) .lucide-chevron-right {
+      transform: translateX(2.5px);
+    }
+    :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field):is(:hover, :focus-visible) .lucide-chevron-down {
+      transform: translateY(2px);
+    }
+    :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field):is(:hover, :focus-visible) .lucide-plus {
+      transform: scale(1.12);
+    }
+    :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field):is(:hover, :focus-visible) .lucide-minus {
+      transform: scale(1.08);
+    }
+    :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field):is(:hover, :focus-visible) .lucide-shopping-bag {
+      transform: translateY(-1px) scale(1.04);
+    }
+    :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field):is(:hover, :focus-visible)
+      .lucide-shopping-bag
+      > :first-child {
+      transform: translateY(-1.5px);
+    }
+    :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field):is(:hover, :focus-visible) .lucide-user {
+      transform: scale(1.07);
+    }
+    :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field):is(:hover, :focus-visible) .lucide-map-pin {
+      transform: translateY(-1px) scale(1.05);
+    }
+    :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field):is(:hover, :focus-visible) .lucide-truck {
+      transform: translateX(2px);
+    }
+    :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field):is(:hover, :focus-visible) .lucide-store {
+      transform: scale(1.05);
+    }
+    :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field):is(:hover, :focus-visible)
+      .lucide-search
+      > :first-child {
+      transform: translate(1.4px, 1.4px);
+    }
+    :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field):is(:hover, :focus-visible) .lucide-x {
+      transform: rotate(90deg);
+    }
+    :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field):is(:hover, :focus-visible) .lucide-send {
+      transform: translate(2px, -2px);
+    }
+    :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field):is(:hover, :focus-visible) .lucide-phone {
+      transform: rotate(-7deg) scale(1.04);
+    }
+    :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field):is(:hover, :focus-visible) .lucide-trash-2 {
+      transform: rotate(-6deg) scale(1.04);
+    }
+
+    .icon-btn:hover .menu-toggle-lines > span:first-child {
+      transform: translateX(-2px) scaleX(0.86);
+    }
+    .icon-btn:hover .menu-toggle-lines > span:last-child {
+      transform: scaleX(1.36);
+    }
+  }
+
+  /* Search fields also respond once the input takes focus (typing / keyboard). */
+  .icon-field:focus-within svg.lucide :is(path, circle, line, polyline, polygon, rect, ellipse) {
+    stroke-dasharray: 160;
+    animation-name: icon-draw;
+    animation-duration: 0.46s;
+    animation-timing-function: var(--ease-lux);
+    animation-fill-mode: both;
+  }
+  .icon-field:focus-within svg.lucide-search > :first-child {
+    transform: translate(1.4px, 1.4px);
+  }
+
+  .icon-btn:active .menu-toggle-lines > span {
+    opacity: 0.75;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .animate-marquee,
+  .animate-float-soft,
+  .animate-spin-slow,
+  .animate-badge-pop,
+  .animate-btn-confirm {
+    animation: none !important;
+  }
+
+  /* Hover micro-interactions stay still: no icon nudges, no line swaps. */
+  :is(.btn, .icon-btn, .icon-hover, .icon-field) svg.lucide,
+  :is(.btn, .icon-btn, .icon-hover, .icon-field) svg.lucide :is(path, circle, line, polyline, polygon, rect, ellipse) {
+    transform: none !important;
+  }
+
+  .menu-toggle-lines > span {
+    transform: none !important;
+  }
+
+  .btn,
+  .btn:hover,
+  .btn:active,
+  .icon-btn,
+  .icon-btn:hover,
+  .icon-btn:active {
+    transform: none !important;
+  }
+
+  /* 3D upgrade: pointer tilt and parallax are switched off entirely. */
+  .tilt-body,
+  .tilt-body:hover {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .tilt-glare {
+    display: none !important;
+  }
+
+  .hero-layer {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .cat-accent {
+    transition: none !important;
+  }
+
+  /* Premium surface system: no sweeps, lifts or sheen shifts. */
+  .btn::before {
+    display: none !important;
+  }
+
+  .dish-card,
+  .dish-card:hover,
+  .dish-card:active,
+  .card-lift,
+  .card-lift:hover,
+  .card-lift:active,
+  .info-card-interactive,
+  .info-card-interactive:hover,
+  .voucher-card,
+  .voucher-card:hover,
+  .pillar-row,
+  .pillar-row:hover {
+    translate: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

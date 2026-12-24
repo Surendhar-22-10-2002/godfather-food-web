@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /checkout
+Disallow: /cart
+Disallow: /order-confirmation
+Disallow: /account
+
+Sitemap: https://www.thegodfatherdriffield.co.uk/sitemap.xml

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#07513D" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <title>The Godfather Food | Pizzas, Kebabs, Burgers & Indian Kitchen — Driffield</title>
+    <meta
+      name="description"
+      content="The Godfather Food, Driffield — hand-stretched pizzas, char-grilled kebabs, stacked burgers and a proper Indian kitchen. Browse the full menu and order online for delivery or collection."
+    />
+    <link rel="canonical" href="https://www.thegodfatherdriffield.co.uk/" />
+    <meta name="robots" content="index, follow" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="restaurant" />
+    <meta property="og:site_name" content="The Godfather Food" />
+    <meta property="og:title" content="The Godfather Food | Pizzas, Kebabs, Burgers & Indian Kitchen" />
+    <meta
+      property="og:description"
+      content="Artisan pizzas, steaming kebabs, stacked burgers and Indian kitchen favourites. Explore the full menu and order online for delivery or collection in Driffield."
+    />
+    <meta property="og:url" content="https://www.thegodfatherdriffield.co.uk/" />
+    <meta property="og:image" content="https://www.thegodfatherdriffield.co.uk/images/hero/hero-feast.webp" />
+    <meta property="og:image:alt" content="A feast of pizzas, grills, curries and sides from The Godfather Food" />
+    <meta property="og:locale" content="en_GB" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="The Godfather Food | Driffield" />
+    <meta
+      name="twitter:description"
+      content="Pizzas, kebabs, burgers and a proper Indian kitchen. Browse the full menu and order online for delivery or collection."
+    />
+    <meta name="twitter:image" content="https://www.thegodfatherdriffield.co.uk/images/hero/hero-feast.webp" />
+
+    <!-- Fonts: editorial display serif + clean sans body -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Preload the responsive hero image for faster LCP. Browsers without AVIF ignore this and pick a WebP source. -->
+    <link
+      rel="preload"
+      as="image"
+      type="image/avif"
+      href="/images/hero/hero-feast.720.avif"
+      imagesrcset="/images/hero/hero-feast.480.avif 480w, /images/hero/hero-feast.720.avif 720w, /images/hero/hero-feast.full.avif 950w"
+      imagesizes="(min-width: 1024px) 420px, (min-width: 640px) 420px, 92vw"
+      fetchpriority="high"
+    />
+
+    <!-- Accurate structured data only: no ratings or reviews are claimed. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Restaurant",
+        "name": "The Godfather Food",
+        "image": "https://www.thegodfatherdriffield.co.uk/images/hero/hero-feast.webp",
+        "url": "https://www.thegodfatherdriffield.co.uk/",
+        "telephone": "+44 1377 272632",
+        "priceRange": "£",
+        "servesCuisine": ["Pizza", "Kebab", "Burgers", "Indian", "Italian"],
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "25 Mill St",
+          "addressLocality": "Driffield",
+          "postalCode": "YO25 6TN",
+          "addressCountry": "GB"
+        },
+        "openingHoursSpecification": [
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"],
+            "opens": "15:30",
+            "closes": "23:00"
+          },
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Friday", "Saturday"],
+            "opens": "15:30",
+            "closes": "01:00"
+          }
+        ],
+        "hasMenu": "https://www.thegodfatherdriffield.co.uk/menu",
+        "acceptsReservations": "False"
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
