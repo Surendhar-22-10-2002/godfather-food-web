@@ -19,7 +19,13 @@ export default defineConfig({
             },
             {
               name: 'state-vendor',
-              test: /node_modules[\\/](@reduxjs|redux|react-redux|zustand|axios|reselect|immer)[\\/]/,
+              test: /node_modules[\\/](@reduxjs|redux|react-redux|zustand|reselect|immer)[\\/]/,
+            },
+            {
+              // Axios is only imported dynamically (order submission / newsletter),
+              // so it stays out of the initial preloaded chunks.
+              name: 'axios-vendor',
+              test: /node_modules[\\/]axios[\\/]/,
             },
             {
               name: 'motion-vendor',

@@ -1,0 +1,23 @@
+# Cache + hardening headers for Netlify / Cloudflare Pages style static hosts.
+# (Vercel uses vercel.json; nginx/Apache need the equivalent config.)
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Vite emits content-hashed JS/CSS: safe to cache forever.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Self-hosted variable fonts are stable, versioned files.
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Responsive image variants are immutable per file name.
+/images/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate

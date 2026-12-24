@@ -44,6 +44,55 @@ import { site } from '../features/menu/data/site';
 import { formatPrice } from '../features/menu/menuSelectors';
 import { paymentMethods, isOrderingConfigured } from '../features/payment/paymentService';
 
+/**
+ * Review-step address/contact block. It subscribes to the form values on its
+ * own, so typing in the details or address steps (when this block is not even
+ * mounted) never re-renders the whole checkout page on every keystroke.
+ */
+function CheckoutReviewDetails({ control, orderType, areaName }) {
+  const values = useWatch({ control }) || {};
+  return (
+    <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-2">
+      <div className="rounded-[1.1rem] border border-forest/10 bg-cream/65 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]">
+        <dt className="text-[0.64rem] font-bold uppercase tracking-[0.16em] text-gold-deep">
+          {orderType === 'delivery' ? 'Delivering to' : 'Collection from'}
+        </dt>
+        <dd className="mt-1.5 text-charcoal/80">
+          {orderType === 'delivery' ? (
+            <>
+              <span className="block font-bold text-forest">{values.fullName}</span>
+              {values.addressLine1}
+              {values.addressLine2 ? `, ${values.addressLine2}` : ''}
+              <br />
+              {values.town}, {String(values.postcode || '').toUpperCase()}
+              <span className="mt-1 block text-xs text-charcoal/55">{areaName}</span>
+            </>
+          ) : (
+            <>
+              <span className="block font-bold text-forest">{site.name}</span>
+              {site.address}
+            </>
+          )}
+        </dd>
+      </div>
+      <div className="rounded-[1.1rem] border border-forest/10 bg-cream/65 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]">
+        <dt className="text-[0.64rem] font-bold uppercase tracking-[0.16em] text-gold-deep">Contact</dt>
+        <dd className="mt-1.5 text-charcoal/80">
+          <span className="block font-bold text-forest">{values.fullName}</span>
+          {values.phone}
+          {values.email ? <span className="block">{values.email}</span> : null}
+        </dd>
+      </div>
+      {values.notes?.trim() && (
+        <div className="rounded-[1.1rem] border border-forest/10 bg-cream/65 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] sm:col-span-2">
+          <dt className="text-[0.64rem] font-bold uppercase tracking-[0.16em] text-gold-deep">Order notes</dt>
+          <dd className="mt-1.5 whitespace-pre-line text-charcoal/80">{values.notes}</dd>
+        </div>
+      )}
+    </dl>
+  );
+}
+
 const steps = [
   { id: 'type', label: 'Order type' },
   { id: 'details', label: 'Your details' },
@@ -164,7 +213,6 @@ export default function CheckoutPage() {
   const orderType = useWatch({ control, name: 'orderType' });
   const areaId = useWatch({ control, name: 'areaId' });
   const paymentMethod = useWatch({ control, name: 'paymentMethod' });
-  const watched = useWatch({ control }) || {};
 
   const deliveryCharge = orderType === 'delivery' ? getDeliveryCharge('delivery', areaId) : 0;
   const total = useMemo(
@@ -767,44 +815,7 @@ export default function CheckoutPage() {
                   ))}
                 </ul>
 
-                <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-2">
-                  <div className="rounded-[1.1rem] border border-forest/10 bg-cream/65 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]">
-                    <dt className="text-[0.64rem] font-bold uppercase tracking-[0.16em] text-gold-deep">
-                      {orderType === 'delivery' ? 'Delivering to' : 'Collection from'}
-                    </dt>
-                    <dd className="mt-1.5 text-charcoal/80">
-                      {orderType === 'delivery' ? (
-                        <>
-                          <span className="block font-bold text-forest">{watched.fullName}</span>
-                          {watched.addressLine1}
-                          {watched.addressLine2 ? `, ${watched.addressLine2}` : ''}
-                          <br />
-                          {watched.town}, {String(watched.postcode || '').toUpperCase()}
-                          <span className="mt-1 block text-xs text-charcoal/55">{area.name}</span>
-                        </>
-                      ) : (
-                        <>
-                          <span className="block font-bold text-forest">{site.name}</span>
-                          {site.address}
-                        </>
-                      )}
-                    </dd>
-                  </div>
-                  <div className="rounded-[1.1rem] border border-forest/10 bg-cream/65 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]">
-                    <dt className="text-[0.64rem] font-bold uppercase tracking-[0.16em] text-gold-deep">Contact</dt>
-                    <dd className="mt-1.5 text-charcoal/80">
-                      <span className="block font-bold text-forest">{watched.fullName}</span>
-                      {watched.phone}
-                      {watched.email ? <span className="block">{watched.email}</span> : null}
-                    </dd>
-                  </div>
-                  {watched.notes?.trim() && (
-                    <div className="rounded-[1.1rem] border border-forest/10 bg-cream/65 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] sm:col-span-2">
-                      <dt className="text-[0.64rem] font-bold uppercase tracking-[0.16em] text-gold-deep">Order notes</dt>
-                      <dd className="mt-1.5 whitespace-pre-line text-charcoal/80">{watched.notes}</dd>
-                    </div>
-                  )}
-                </dl>
+                <CheckoutReviewDetails control={control} orderType={orderType} areaName={area.name} />
               </div>
             )}
 

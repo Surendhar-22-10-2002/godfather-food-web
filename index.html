@@ -36,13 +36,12 @@
     />
     <meta name="twitter:image" content="https://www.thegodfatherdriffield.co.uk/images/hero/hero-feast.webp" />
 
-    <!-- Fonts: editorial display serif + clean sans body -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
+    <!-- Fonts (Cormorant Garamond + Manrope) are self-hosted in src/styles/fonts.css.
+         Preload the two faces used above the fold so the header/hero text paints in
+         its final typeface on the first frame (no late swap repaint). The italic
+         face is only used by a few display lines and loads on demand. -->
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/cormorant-garamond-latin.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/manrope-latin.woff2" crossorigin />
 
     <!-- Preload the responsive hero image for faster LCP. Browsers without AVIF ignore this and pick a WebP source. -->
     <link
@@ -51,7 +50,17 @@
       type="image/avif"
       href="/images/hero/hero-feast.720.avif"
       imagesrcset="/images/hero/hero-feast.480.avif 480w, /images/hero/hero-feast.720.avif 720w, /images/hero/hero-feast.full.avif 950w"
-      imagesizes="(min-width: 1024px) 420px, (min-width: 640px) 420px, 92vw"
+      imagesizes="(min-width: 1024px) 420px, (min-width: 768px) calc(100vw - 64px), calc(100vw - 40px)"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="image"
+      type="image/avif"
+      media="(min-width: 1024px)"
+      href="/images/hero/hero-wrap.480.avif"
+      imagesrcset="/images/hero/hero-wrap.240.avif 240w, /images/hero/hero-wrap.480.avif 480w, /images/hero/hero-wrap.full.avif 800w"
+      imagesizes="(min-width: 1024px) 246px, 45vw"
       fetchpriority="high"
     />
 

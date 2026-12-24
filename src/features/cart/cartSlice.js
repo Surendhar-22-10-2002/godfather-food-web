@@ -220,6 +220,17 @@ export const selectCartLines = (state) => state.cart.lines;
 export const selectCartCount = (state) =>
   state.cart.lines.reduce((sum, line) => sum + (line.type === 'reward' ? 0 : line.quantity), 0);
 
+// Total paid quantity of one menu item in the basket (all variants / extras
+// combined). Returns a plain number so each menu card only re-renders when its
+// own quantity changes.
+export const selectItemQuantity = (state, itemId) => {
+  let total = 0;
+  for (const line of state.cart.lines) {
+    if (line.type === 'item' && line.itemId === itemId) total += line.quantity;
+  }
+  return total;
+};
+
 export const selectPaidSubtotal = (state) => round(paidSubtotalOf(state.cart.lines));
 
 export const selectHasDeal = (state) => hasDealOf(state.cart.lines);

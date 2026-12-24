@@ -1,14 +1,6 @@
-import axios from 'axios';
-
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
 
 export const isOrderingConfigured = Boolean(API_BASE_URL);
-
-const api = axios.create({
-  baseURL: API_BASE_URL || undefined,
-  timeout: 20000,
-  headers: { 'Content-Type': 'application/json' },
-});
 
 export class PaymentUnavailableError extends Error {
   constructor(message) {
@@ -63,9 +55,21 @@ export async function submitOrder(orderPayload) {
     throw new PaymentUnavailableError(getPaymentUnavailableMessage());
   }
 
+  // Axios is loaded on demand so the store and the initial page bundle never
+  // ship the HTTP client unless an order is actually being submitted.
+  let axios;
+  try {
+    ({ default: axios } = await import('axios'));
+  } catch {
+    throw new PaymentUnavailableError(getPaymentUnavailableMessage());
+  }
+
   let response;
   try {
-    response = await api.post('/orders', orderPayload);
+    response = await axios.post(`${API_BASE_URL}/orders`, orderPayload, {
+      timeout: 20000,
+      headers: { 'Content-Type': 'application/json' },
+    });
   } catch (error) {
     throw new Error(describeApiError(error), { cause: error });
   }
@@ -95,5 +99,3 @@ export async function submitOrder(orderPayload) {
 
   return data;
 }
-
-export default api;

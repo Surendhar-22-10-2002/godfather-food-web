@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CalendarClock, Check, Gift, Sparkles } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { OfferConfigModal } from '../components/offers/OfferConfigModal';
+import { LazyOfferConfigModal } from '../components/offers/LazyOfferConfigModal';
 import { SmartImage } from '../components/ui/SmartImage';
 import { SectionHeading } from '../components/ui/SectionHeading';
 import { Reveal, Stagger, StaggerItem } from '../components/ui/Reveal';
@@ -344,7 +344,7 @@ export default function OffersPage() {
         </p>
       </div>
 
-      <OfferConfigModal dealId={activeDealId} onClose={() => setActiveDealId(null)} />
+      <LazyOfferConfigModal dealId={activeDealId} onClose={() => setActiveDealId(null)} />
     </div>
   );
 }

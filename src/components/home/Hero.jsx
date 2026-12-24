@@ -66,7 +66,10 @@ export function Hero() {
           </div>
 
           {/* Layered 3D food stage */}
-          <div className="hero-stage relative order-2 mx-auto mt-8 w-full max-w-[430px] animate-fade-up delay-1 sm:max-w-[520px] lg:order-none lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:mt-0 lg:max-w-[600px] lg:self-center">
+          {/* The stage is the LCP image on desktop/mobile: no opacity-0 fade-up
+              on this wrapper so the food photos paint the moment they decode.
+              The copy and CTA blocks below keep their staggered entrance. */}
+          <div className="hero-stage relative order-2 mx-auto mt-8 w-full max-w-[430px] sm:max-w-[520px] lg:order-none lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:mt-0 lg:max-w-[600px] lg:self-center">
             {/* Warm key light behind the arch */}
             <div
               className="hero-glow pointer-events-none absolute left-1/2 top-1/2 z-0 h-[96%] w-[96%] -translate-x-1/2 -translate-y-1/2 rounded-full"
@@ -115,7 +118,7 @@ export function Hero() {
               style={{ '--parallax-x': '40px', '--parallax-y': '28px' }}
             >
               <motion.div style={{ y: drift(backDrift) }}>
-                <div className="hero-cutout animate-float-soft" style={{ '--float-rotate': '8deg', animationDelay: '1.1s' }}>
+                <div className="hero-cutout" style={{ '--float-rotate': '8deg', animationDelay: '1.1s' }}>
                   <SmartImage
                     src="/images/hero/hero-pizza.webp"
                     alt="Freshly baked pizza with melted mozzarella"
@@ -135,7 +138,7 @@ export function Hero() {
               style={{ '--parallax-x': '26px', '--parallax-y': '18px' }}
             >
               <motion.div style={{ y: drift(frontDrift) }}>
-                <div className="hero-cutout animate-float-soft" style={{ '--float-rotate': '-7deg' }}>
+                <div className="hero-cutout" style={{ '--float-rotate': '-7deg' }}>
                   <SmartImage
                     src="/images/hero/hero-burger.webp"
                     alt="Stacked burger with melted cheese"
@@ -155,7 +158,7 @@ export function Hero() {
               style={{ '--parallax-x': '50px', '--parallax-y': '34px' }}
             >
               <motion.div style={{ y: drift(frontDrift) }}>
-                <div className="hero-cutout animate-float-soft" style={{ '--float-rotate': '5deg', animationDelay: '0.6s' }}>
+                <div className="hero-cutout" style={{ '--float-rotate': '5deg', animationDelay: '0.6s' }}>
                   <SmartImage
                     src="/images/hero/hero-wrap.webp"
                     alt="Flame-grilled chicken wrap with peppers"
@@ -173,7 +176,7 @@ export function Hero() {
               className="hero-layer absolute left-[2%] top-[7%] z-[6] sm:left-[3%] lg:left-[1%]"
               style={{ '--parallax-x': '18px', '--parallax-y': '12px' }}
             >
-              <div className="animate-float-soft" style={{ '--float-rotate': '0deg', animationDelay: '1.8s' }}>
+              <div className="" style={{ '--float-rotate': '0deg', animationDelay: '1.8s' }}>
                 <div className="flex h-20 w-20 items-center justify-center rounded-full border border-gold/60 bg-forest-deep/95 text-center shadow-[0_24px_40px_-18px_rgba(0,0,0,0.65)] sm:h-28 sm:w-28">
                   <span className="px-2.5 font-display text-[0.82rem] font-semibold italic leading-tight text-gold-light sm:px-3 sm:text-[1.08rem]">
                     Fresh Food

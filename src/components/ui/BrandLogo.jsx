@@ -19,7 +19,7 @@ export function BrandLogo({ sizes = '48px', className = '', eager = true, alt = 
         height="48"
         loading={eager ? 'eager' : 'lazy'}
         decoding="async"
-        fetchPriority={eager ? 'high' : undefined}
+        fetchPriority={eager ? 'auto' : 'low'}
         className={`h-full w-full object-cover ${className}`}
       />
     </picture>

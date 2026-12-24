@@ -1,5 +1,3 @@
-import axios from 'axios';
-
 const NEWSLETTER_ENDPOINT = (import.meta.env.VITE_NEWSLETTER_ENDPOINT || '').trim();
 
 export const isNewsletterConfigured = Boolean(NEWSLETTER_ENDPOINT);
@@ -11,6 +9,8 @@ export async function subscribeToNewsletter(email) {
     );
   }
   try {
+    // Loaded only when the visitor actually submits the newsletter form.
+    const { default: axios } = await import('axios');
     await axios.post(NEWSLETTER_ENDPOINT, { email }, { timeout: 15000, headers: { 'Content-Type': 'application/json' } });
     return { ok: true };
   } catch (error) {

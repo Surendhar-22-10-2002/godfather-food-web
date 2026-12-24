@@ -114,6 +114,40 @@
   }
 }
 
+/* Header basket reaction when a flying dish photo lands (transform/opacity only). */
+@keyframes bag-arrive {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+  28% {
+    transform: scale(1.24) rotate(-8deg);
+  }
+  52% {
+    transform: scale(0.94) rotate(5deg);
+  }
+  76% {
+    transform: scale(1.08) rotate(-2deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes bag-glow {
+  0% {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  32% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
 @layer utilities {
   .animate-fade-up {
     animation: fade-up 0.7s var(--ease-lux) both;
@@ -156,6 +190,20 @@
 
   .animate-page-in {
     animation: page-in 0.42s ease-out both;
+  }
+
+  .cart-bag-arrive {
+    animation: bag-arrive 0.5s var(--ease-lux) both;
+  }
+
+  .cart-bag-glow {
+    position: absolute;
+    inset: -12px;
+    border-radius: 999px;
+    background: radial-gradient(circle, rgba(226, 201, 153, 0.9) 0%, rgba(226, 201, 153, 0) 68%);
+    opacity: 0;
+    pointer-events: none;
+    animation: bag-glow 0.55s ease-out both;
   }
 
   .delay-1 {
@@ -318,8 +366,14 @@
   .animate-float-soft,
   .animate-spin-slow,
   .animate-badge-pop,
-  .animate-btn-confirm {
+  .animate-btn-confirm,
+  .cart-bag-arrive,
+  .cart-bag-glow {
     animation: none !important;
+  }
+
+  .cart-bag-glow {
+    display: none !important;
   }
 
   /* Hover micro-interactions stay still: no icon nudges, no line swaps. */

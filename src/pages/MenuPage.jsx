@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Leaf, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react';
+import { Leaf, Search, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { useDebouncedValue } from '../hooks/useDebounce';
+import { useProgressiveCount } from '../hooks/useProgressiveCount';
 import { prefersReducedMotion, useMediaQuery } from '../hooks/useMediaQuery';
+import { CategoryArcNav } from '../components/menu/CategoryArcNav';
 import { ItemCard } from '../components/menu/ItemCard';
+import { MenuSearchBar } from '../components/menu/MenuSearchBar';
 import { categories, categoryMap } from '../features/menu/data/categories';
 import { menuItems } from '../features/menu/data/menuData';
 import { selectFilteredMenu } from '../features/menu/menuSelectors';
@@ -15,6 +17,105 @@ const sortOptions = [
   { value: 'price-desc', label: 'Price: high to low' },
   { value: 'name', label: 'Name: A–Z' },
 ];
+
+// Rough placeholder height for a category that has not been mounted yet, so
+// deferred sections reserve space and the scrollbar does not jump.
+function estimateGridHeight(count, isSm, isXl) {
+  if (!count) return 0;
+  const columns = isXl ? 3 : isSm ? 2 : 1;
+  const rows = Math.ceil(count / columns);
+  // Mobile (<640px) cards are single-row (~143px tall); from 640px up they are
+  // image-top cards (~380px tall). Tight placeholders keep CLS low while
+  // unmounted sections wait to be revealed.
+  const rowHeight = isSm ? 384 : 145;
+  const gap = isSm ? 20 : 16;
+  return rows * rowHeight + Math.max(0, rows - 1) * gap;
+}
+
+/**
+ * One category block of the grouped "All dishes" view. Sections far below the
+ * fold wait until they are within ~1200px of the viewport, then mount their
+ * cards in small idle slices. Everything still ends up in the DOM as the
+ * visitor scrolls — nothing is paginated away or hidden.
+ */
+function ActiveCategoryGrid({ items }) {
+  const count = useProgressiveCount(items.length, { initial: 12, batch: 8 });
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
+      {items.slice(0, count).map((item) => (
+        <ItemCard key={item.id} item={item} />
+      ))}
+    </div>
+  );
+}
+
+const MenuCategorySection = memo(function MenuCategorySection({ cat, items, priority }) {
+  const sectionRef = useRef(null);
+  const [active, setActive] = useState(
+    () => Boolean(priority) || typeof IntersectionObserver === 'undefined',
+  );
+  const isSm = useMediaQuery('(min-width: 640px)');
+  const isXl = useMediaQuery('(min-width: 1280px)');
+
+  useEffect(() => {
+    if (active) return undefined;
+    const el = sectionRef.current;
+    if (!el) return undefined;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setActive(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '1200px 0px' },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [active]);
+
+  return (
+    <section
+      ref={sectionRef}
+      id={cat.id}
+      className="menu-section-anchor content-auto"
+      aria-labelledby={`cat-${cat.id}`}
+      style={active ? undefined : { minHeight: estimateGridHeight(items.length, isSm, isXl) + 150 }}
+    >
+      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex items-end gap-3.5">
+          <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-[0.95rem] border border-gold/35 bg-gold/12 font-display text-[1.25rem] font-semibold leading-none text-gold-deep shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] sm:flex">
+            {String(cat.range[0]).padStart(2, '0')}
+          </span>
+          <div>
+            <p className="text-[0.64rem] font-bold uppercase tracking-[0.18em] text-gold-deep">
+              #{cat.range[0]}
+              {cat.range[1] !== cat.range[0] ? `–${cat.range[1]}` : ''} · {items.length} {items.length === 1 ? 'dish' : 'dishes'}
+            </p>
+            <h2 id={`cat-${cat.id}`} className="mt-1 font-display text-[2.1rem] font-semibold leading-none text-forest sm:text-[2.6rem]">
+              {cat.name}
+            </h2>
+          </div>
+        </div>
+        <p className="max-w-md text-sm leading-relaxed text-charcoal/60 sm:text-right">{cat.description}</p>
+      </div>
+      <div className="rule-gold mb-5" aria-hidden="true" />
+      {active ? <ActiveCategoryGrid items={items} /> : <div aria-hidden="true" />}
+    </section>
+  );
+});
+
+/** Filtered / search results grid: first slice now, the rest in idle batches. */
+function ProgressiveFilteredGrid({ items }) {
+  const count = useProgressiveCount(items.length, { initial: 12, batch: 8 });
+  return (
+    <div className="mt-8 grid gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
+      {items.slice(0, count).map((item) => (
+        <ItemCard key={item.id} item={item} />
+      ))}
+    </div>
+  );
+}
 
 export default function MenuPage() {
   usePageMeta({
@@ -28,8 +129,9 @@ export default function MenuPage() {
   const rawCategory = searchParams.get('category') || 'all';
   const category = categoryMap[rawCategory] ? rawCategory : 'all';
 
-  const [query, setQuery] = useState('');
-  const debouncedQuery = useDebouncedValue(query, 250);
+  const [debouncedQuery, setDebouncedQuery] = useState('');
+  const [searchResetKey, setSearchResetKey] = useState(0);
+  const onDebouncedChange = useCallback((value) => setDebouncedQuery(value), []);
   const [vegOnly, setVegOnly] = useState(false);
   const [newOnly, setNewOnly] = useState(false);
   const [sort, setSort] = useState('menu');
@@ -37,6 +139,23 @@ export default function MenuPage() {
   const railRef = useRef(null);
   const chipRefs = useRef({});
   const compactSearch = useMediaQuery('(max-width: 639px)');
+  const isDesktop = useMediaQuery('(min-width: 1024px)');
+  const [spyCategory, setSpyCategory] = useState('all');
+  // While a click-initiated smooth scroll is running, keep the nav on the
+  // clicked stop instead of flickering through every section it passes.
+  const spyLockRef = useRef(0);
+
+  useEffect(() => {
+    const unlock = () => {
+      spyLockRef.current = 0;
+    };
+    window.addEventListener('wheel', unlock, { passive: true });
+    window.addEventListener('touchstart', unlock, { passive: true });
+    return () => {
+      window.removeEventListener('wheel', unlock);
+      window.removeEventListener('touchstart', unlock);
+    };
+  }, []);
 
   // Keep the active category chip centred in the horizontal rail.
   useEffect(() => {
@@ -82,25 +201,121 @@ export default function MenuPage() {
     return categories.map((cat) => ({ category: cat, items: byCategory[cat.id] || [] })).filter((g) => g.items.length > 0);
   }, [filtered, isGrouped]);
 
-  const setCategory = (nextCategory) => {
-    const next = new URLSearchParams(searchParams);
-    if (nextCategory === 'all') next.delete('category');
-    else next.set('category', nextCategory);
-    setSearchParams(next, { replace: true });
-    window.setTimeout(() => {
-      resultsRef.current?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
-    }, 60);
-  };
+  // Desktop scroll-spy: in the grouped "All dishes" view a single
+  // IntersectionObserver watches a thin line just below the sticky header
+  // (matching the section scroll-margin). It only fires when a section edge
+  // crosses that line, so there is no scroll handler and no per-frame work.
+  useEffect(() => {
+    if (!isDesktop || !isGrouped) return undefined;
+    const ids = categories.map((cat) => cat.id);
+    let sections = [];
+    let observer = null;
+    let resizeTimer = 0;
+    let disposed = false;
+    let line = 164;
+
+    const computeActive = () => {
+      let passed = 'all';
+      for (let i = 0; i < sections.length; i += 1) {
+        const rect = sections[i].getBoundingClientRect();
+        if (rect.top <= line + 1 && rect.bottom > line + 1) return ids[i];
+        if (rect.top <= line + 1) passed = ids[i];
+        else break;
+      }
+      // Above the first section the full-menu stop is active; inside a gap
+      // between sections the last section that crossed the line stays active.
+      return passed;
+    };
+
+    const onIntersect = () => {
+      if (disposed) return;
+      if (spyLockRef.current && Date.now() < spyLockRef.current) return;
+      spyLockRef.current = 0;
+      setSpyCategory(computeActive());
+    };
+
+    const setup = () => {
+      if (observer) observer.disconnect();
+      sections = ids.map((id) => document.getElementById(id)).filter(Boolean);
+      if (!sections.length) return;
+      const rawHeader = window.getComputedStyle(document.documentElement).getPropertyValue('--header-height');
+      const headerHeight = Number.parseFloat(rawHeader) || 88;
+      line = headerHeight + 76;
+      setSpyCategory(computeActive());
+      if (typeof IntersectionObserver === 'undefined') return;
+      const bottomInset = Math.max(0, window.innerHeight - line - 2);
+      observer = new IntersectionObserver(onIntersect, {
+        rootMargin: `-${Math.round(line)}px 0px -${Math.round(bottomInset)}px 0px`,
+        threshold: 0,
+      });
+      sections.forEach((section) => observer.observe(section));
+    };
+
+    setup();
+    const onResize = () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        if (!disposed) setup();
+      }, 160);
+    };
+    window.addEventListener('resize', onResize);
+    return () => {
+      disposed = true;
+      window.clearTimeout(resizeTimer);
+      window.removeEventListener('resize', onResize);
+      if (observer) observer.disconnect();
+    };
+  }, [isDesktop, isGrouped]);
+
+  const navItems = useMemo(
+    () => [
+      { id: 'all', name: 'All dishes', count: menuItems.length, image: '/images/menu/spread.webp' },
+      ...categories.map((cat) => ({ id: cat.id, name: cat.name, count: counts[cat.id] || 0, image: cat.image })),
+    ],
+    [counts],
+  );
+
+  const setCategory = useCallback(
+    (nextCategory) => {
+      const next = new URLSearchParams(searchParams);
+      if (nextCategory === 'all') next.delete('category');
+      else next.set('category', nextCategory);
+      setSearchParams(next, { replace: true });
+      window.setTimeout(() => {
+        resultsRef.current?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+      }, 60);
+    },
+    [searchParams, setSearchParams],
+  );
+
+  const activeNavId = isGrouped ? spyCategory : category;
+
+  const handleArcSelect = useCallback(
+    (id) => {
+      if (!isGrouped) {
+        setCategory(id);
+        return;
+      }
+      setSpyCategory(id);
+      spyLockRef.current = Date.now() + 900;
+      const target = id === 'all' ? resultsRef.current : document.getElementById(id);
+      if (target) {
+        target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+      }
+    },
+    [isGrouped, setCategory],
+  );
 
   const clearFilters = () => {
-    setQuery('');
     setVegOnly(false);
     setNewOnly(false);
     setSort('menu');
+    setDebouncedQuery('');
+    setSearchResetKey((key) => key + 1);
     setCategory('all');
   };
 
-  const searching = query !== debouncedQuery;
+  const filterKey = `${category}|${debouncedQuery.trim().toLowerCase()}|${vegOnly ? 'v' : ''}${newOnly ? 'n' : ''}|${sort}`;
 
   return (
     <div className="bg-cream">
@@ -132,40 +347,13 @@ export default function MenuPage() {
             for vegetarian dishes marked with a V.
           </p>
 
-          <div className="mt-4 max-w-2xl sm:mt-8">
-            <label htmlFor="menu-search" className="sr-only">
-              Search the menu
-            </label>
-            <div className="icon-field relative">
-              <Search size={19} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-forest/60" aria-hidden="true" />
-              <input
-                id="menu-search"
-                type="search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder={compactSearch ? 'Search dishes or ingredients' : 'Search dishes, ingredients or item number…'}
-                className={`field-input !rounded-full !border-cream/20 !bg-cream-light !py-3.5 !pl-12 !text-base shadow-xl placeholder:text-[0.82rem] min-[380px]:placeholder:text-[0.9rem] sm:!py-4 sm:placeholder:text-base ${
-                  query ? '!pr-20 sm:!pr-24' : '!pr-4'
-                }`}
-                autoComplete="off"
-                enterKeyHint="search"
-              />
-              {query && (
-                <button
-                  type="button"
-                  onClick={() => setQuery('')}
-                  className="icon-hover absolute right-2 top-1/2 inline-flex min-h-11 -translate-y-1/2 items-center gap-1 rounded-full px-3 text-xs font-bold uppercase tracking-wider text-forest/70 transition hover:bg-forest/10 hover:text-forest active:scale-95"
-                  aria-label="Clear search"
-                >
-                  <X size={14} aria-hidden="true" />
-                  Clear
-                </button>
-              )}
-            </div>
-            <p className="mt-1.5 h-4 text-xs text-cream/55 sm:mt-2" aria-live="polite">
-              {searching ? 'Searching…' : debouncedQuery.trim() ? `${filtered.length} ${filtered.length === 1 ? 'dish matches' : 'dishes match'} “${debouncedQuery.trim()}”` : ''}
-            </p>
-          </div>
+          <MenuSearchBar
+            key={searchResetKey}
+            debouncedQuery={debouncedQuery}
+            resultCount={filtered.length}
+            onDebouncedChange={onDebouncedChange}
+            compact={compactSearch}
+          />
           </div>
         </div>
       </section>
@@ -223,58 +411,10 @@ export default function MenuPage() {
       </div>
 
       <div className="container-lux pb-8 pt-5 sm:py-10 lg:py-12">
-        <div className="grid gap-8 lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-9 xl:grid-cols-[260px_minmax(0,1fr)]">
-          {/* Desktop sidebar */}
+        <div className="grid gap-8 lg:grid-cols-[276px_minmax(0,1fr)] lg:gap-9 xl:grid-cols-[292px_minmax(0,1fr)]">
+          {/* Desktop curved category navigation (mobile/tablet keep the sticky chip rail above) */}
           <aside className="hidden lg:block">
-            <div className="scroll-thin glass-light sticky top-[calc(var(--header-height)+1.25rem)] max-h-[calc(100svh-var(--header-height)-2.5rem)] overflow-y-auto rounded-[1.6rem] p-4">
-              <p className="px-2 pb-2.5 pt-1.5 text-[0.64rem] font-bold uppercase tracking-[0.2em] text-gold-deep">Browse categories</p>
-              <div className="rule-gold mb-2.5" aria-hidden="true" />
-              <nav aria-label="Menu categories">
-                <button
-                  type="button"
-                  onClick={() => setCategory('all')}
-                  aria-pressed={category === 'all'}
-                  className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm font-bold transition duration-300 ${
-                    category === 'all'
-                      ? 'bg-gradient-to-b from-forest-soft to-forest-deep text-cream-light shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_10px_18px_-12px_rgba(7,81,61,0.8)]'
-                      : 'text-charcoal/75 hover:bg-forest/[0.06] hover:text-forest'
-                  }`}
-                >
-                  <span>All dishes</span>
-                  <span className={`text-[0.68rem] font-extrabold tabular-nums ${category === 'all' ? 'text-gold-light' : 'text-charcoal/40'}`}>
-                    {menuItems.length}
-                  </span>
-                </button>
-                <ul className="mt-1 space-y-0.5">
-                  {categories.map((cat) => {
-                    const active = category === cat.id;
-                    return (
-                      <li key={cat.id}>
-                        <button
-                          type="button"
-                          onClick={() => setCategory(cat.id)}
-                          aria-pressed={active}
-                          className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition duration-300 ${
-                            active
-                              ? 'bg-gradient-to-b from-forest-soft to-forest-deep text-cream-light shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_10px_18px_-12px_rgba(7,81,61,0.8)]'
-                              : 'text-charcoal/70 hover:bg-forest/[0.06] hover:text-forest'
-                          }`}
-                        >
-                          <span>{cat.name}</span>
-                          <span className={`text-[0.68rem] font-extrabold tabular-nums ${active ? 'text-gold-light' : 'text-charcoal/40'}`}>
-                            {counts[cat.id] || 0}
-                          </span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </nav>
-              <p className="mt-4 border-t border-forest/10 px-2 pt-3 text-[0.7rem] leading-relaxed text-charcoal/50">
-                Dishes marked <strong className="font-bold text-forest">V</strong> are vegetarian, as printed on the menu.
-                Please tell us about any allergies.
-              </p>
-            </div>
+            <CategoryArcNav items={navItems} activeId={activeNavId} onSelect={handleArcSelect} />
           </aside>
 
           {/* Main menu content */}
@@ -356,40 +496,12 @@ export default function MenuPage() {
               </div>
             ) : isGrouped ? (
               <div className="mt-8 space-y-12 sm:space-y-14">
-                {grouped.map(({ category: cat, items }) => (
-                  <section key={cat.id} id={cat.id} className="menu-section-anchor content-auto" aria-labelledby={`cat-${cat.id}`}>
-                    <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                      <div className="flex items-end gap-3.5">
-                        <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-[0.95rem] border border-gold/35 bg-gold/12 font-display text-[1.25rem] font-semibold leading-none text-gold-deep shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] sm:flex">
-                          {String(cat.range[0]).padStart(2, '0')}
-                        </span>
-                        <div>
-                          <p className="text-[0.64rem] font-bold uppercase tracking-[0.18em] text-gold-deep">
-                            #{cat.range[0]}
-                            {cat.range[1] !== cat.range[0] ? `–${cat.range[1]}` : ''} · {items.length} {items.length === 1 ? 'dish' : 'dishes'}
-                          </p>
-                          <h2 id={`cat-${cat.id}`} className="mt-1 font-display text-[2.1rem] font-semibold leading-none text-forest sm:text-[2.6rem]">
-                            {cat.name}
-                          </h2>
-                        </div>
-                      </div>
-                      <p className="max-w-md text-sm leading-relaxed text-charcoal/60 sm:text-right">{cat.description}</p>
-                    </div>
-                    <div className="rule-gold mb-5" aria-hidden="true" />
-                    <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
-                      {items.map((item) => (
-                        <ItemCard key={item.id} item={item} />
-                      ))}
-                    </div>
-                  </section>
+                {grouped.map(({ category: cat, items }, index) => (
+                  <MenuCategorySection key={cat.id} cat={cat} items={items} priority={index === 0} />
                 ))}
               </div>
             ) : (
-              <div className="mt-8 grid gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
-                {filtered.map((item) => (
-                  <ItemCard key={item.id} item={item} />
-                ))}
-              </div>
+              <ProgressiveFilteredGrid key={filterKey} items={filtered} />
             )}
 
             <p className="mt-10 rounded-2xl border border-forest/10 bg-cream-light/70 px-5 py-4 text-xs leading-relaxed text-charcoal/60">

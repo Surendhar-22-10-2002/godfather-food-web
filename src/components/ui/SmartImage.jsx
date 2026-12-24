@@ -40,7 +40,10 @@ export function SmartImage({
   fit = 'cover',
   transparent = false,
 }) {
-  const [loaded, setLoaded] = useState(false);
+  // Eager images (the LCP hero / promo banner) paint as soon as they decode:
+  // the 700 ms opacity fade is reserved for below-the-fold lazy images so it
+  // never delays Largest Contentful Paint.
+  const [loaded, setLoaded] = useState(eager);
   const [failed, setFailed] = useState(false);
   const useFallback = failed || !src;
   const finalSrc = useFallback ? FALLBACK_SRC : src;
@@ -59,7 +62,7 @@ export function SmartImage({
           sizes={sources ? sizes : undefined}
           loading={eager ? 'eager' : 'lazy'}
           decoding="async"
-          fetchPriority={fetchPriority ?? (eager ? 'high' : undefined)}
+          fetchPriority={fetchPriority ?? (eager ? 'high' : 'low')}
           onLoad={() => setLoaded(true)}
           onError={() => {
             if (!failed) {
@@ -70,7 +73,9 @@ export function SmartImage({
           className={`h-full w-full ${fit === 'contain' ? 'object-contain' : 'object-cover'} transition-opacity duration-700 ${loaded ? 'opacity-100' : 'opacity-0'} ${imgClassName}`}
         />
       </picture>
-      {!loaded && !transparent && <div className="absolute inset-0 animate-shimmer" aria-hidden="true" />}
+      {/* Only the eager hero/promo slot animates while loading. Lazy offscreen
+          cards keep a static placeholder so no shimmer runs offscreen. */}
+      {!loaded && !transparent && eager && <div className="absolute inset-0 animate-shimmer" aria-hidden="true" />}
     </div>
   );
 }

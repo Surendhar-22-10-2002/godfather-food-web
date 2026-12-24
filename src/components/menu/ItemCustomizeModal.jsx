@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { Leaf, Minus, Plus, ShoppingBag } from 'lucide-react';
 import { Modal } from '../ui/Modal';
 import { SmartImage } from '../ui/SmartImage';
 import { addItem } from '../../features/cart/cartSlice';
+import { flyToCart } from '../../features/cart/flyToCart';
 import { getExtrasForItem } from '../../features/menu/data/customisations';
 import { menuItemMap } from '../../features/menu/data/menuData';
 import { formatPrice, getVariantLabel } from '../../features/menu/menuSelectors';
@@ -22,7 +23,9 @@ function CustomiseForm({ item, onClose }) {
   const dispatch = useDispatch();
   const openCart = useUIStore((s) => s.openCart);
   const notifyAdded = useUIStore((s) => s.notifyAdded);
+  const pulseCart = useUIStore((s) => s.pulseCart);
   const isDesktop = useMediaQuery('(min-width: 1024px)');
+  const imageFrameRef = useRef(null);
   const [variant, setVariant] = useState(item.variants[0]);
   const [quantity, setQuantity] = useState(1);
   const [note, setNote] = useState('');
@@ -40,7 +43,7 @@ function CustomiseForm({ item, onClose }) {
 
   const handleAdd = () => {
     const selections = note.trim() ? [{ key: 'note', label: 'Kitchen note', value: note.trim(), text: note.trim() }] : [];
-    dispatch(
+    const result = dispatch(
       addItem({
         itemId: item.id,
         variantLabel: variant.label,
@@ -49,6 +52,11 @@ function CustomiseForm({ item, onClose }) {
         extras: selectedExtras,
       }),
     );
+    // Only fly the dish photo once the item is genuinely in the basket, and
+    // capture the modal image before the dialog closes.
+    if (result?.payload) {
+      flyToCart({ sourceEl: imageFrameRef.current, onArrive: pulseCart });
+    }
     onClose();
     if (isDesktop) {
       // Desktop website keeps its basket drawer; the app shell gets the compact
@@ -62,7 +70,10 @@ function CustomiseForm({ item, onClose }) {
   return (
     <div>
       <div className="grid gap-4 sm:grid-cols-[220px_1fr] sm:gap-6">
-        <div className="media-frame relative aspect-[16/10] w-full self-start rounded-[1.2rem] border border-forest/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_20px_38px_-26px_rgba(7,81,61,0.6)] sm:aspect-[4/3]">
+        <div
+          ref={imageFrameRef}
+          className="media-frame relative aspect-[16/10] w-full self-start rounded-[1.2rem] border border-forest/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_20px_38px_-26px_rgba(7,81,61,0.6)] sm:aspect-[4/3]"
+        >
           <SmartImage
             src={item.image}
             alt={item.name}
