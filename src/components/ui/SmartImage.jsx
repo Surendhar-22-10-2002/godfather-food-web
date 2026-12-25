@@ -69,7 +69,6 @@ export function SmartImage({
           aria-hidden={!alt ? 'true' : undefined}
         />
       </picture>
-      {!eager && !transparent && <span className="absolute inset-0 bg-cream-deep/40" aria-hidden="true" />}
     </span>
   );
 }

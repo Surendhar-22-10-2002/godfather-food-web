@@ -83,11 +83,7 @@ export const ItemCard = memo(function ItemCard({ item }) {
           sizes="(min-width: 1280px) 280px, (min-width: 1024px) 30vw, (min-width: 640px) 46vw, 96px"
         />
         <span
-          className="pointer-events-none absolute inset-0 z-[1] hidden bg-gradient-to-t from-forest-deep/65 via-forest-deep/5 to-transparent opacity-75 sm:block group-hover:opacity-100"
-          aria-hidden="true"
-        />
-        <span
-          className="pointer-events-none absolute bottom-2.5 left-3 z-[3] hidden translate-y-1 text-[0.58rem] font-bold uppercase tracking-[0.18em] text-cream-light opacity-0 sm:block group-hover:translate-y-0 group-hover:opacity-100"
+          className="pointer-events-none absolute bottom-2.5 left-3 z-[3] hidden translate-y-1 rounded-full bg-forest-deep/85 px-2.5 py-1 text-[0.58rem] font-bold uppercase tracking-[0.18em] text-cream-light opacity-0 shadow-[0_8px_18px_-10px_rgba(4,57,43,0.8)] sm:block group-hover:translate-y-0 group-hover:opacity-100"
           aria-hidden="true"
         >
           View &amp; customise
