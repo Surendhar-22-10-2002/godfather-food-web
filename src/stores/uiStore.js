@@ -14,7 +14,7 @@ export const useUIStore = create((set) => ({
   quickViewItemId: null,
   addedNotice: null,
   noticeSeq: 0,
-  // Incremented when a flying dish lands in the header basket so the bag icon
+  // Incremented when a flying dish lands in the basket target so the bag icon
   // can bounce/glow without coupling the animation helper to React state.
   cartArrivalSeq: 0,
   pulseCart: () => set((state) => ({ cartArrivalSeq: state.cartArrivalSeq + 1 })),

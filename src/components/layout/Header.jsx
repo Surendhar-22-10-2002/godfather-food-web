@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { ChevronDown, MapPin, Phone, ShoppingBag, Store, Truck } from 'lucide-react';
+import { ChevronDown, MapPin, Phone, Store, Truck } from 'lucide-react';
 import { useSelector } from 'react-redux';
 import { BrandLogo } from '../ui/BrandLogo';
-import { selectCartCount } from '../../features/cart/cartSlice';
 import { deliveryAreaMap, deliveryAreas } from '../../features/menu/data/delivery';
 import { navLinks, site } from '../../features/menu/data/site';
 import { formatPrice } from '../../features/menu/menuSelectors';
@@ -13,9 +12,6 @@ import { useMediaQuery } from '../../hooks/useMediaQuery';
 export function Header() {
   // Desktop-only liquid-glass capsule; phones/tablets keep the solid two-row app bar.
   const isDesktop = useMediaQuery('(min-width: 1024px)');
-  const cartCount = useSelector(selectCartCount);
-  const cartArrivalSeq = useUIStore((s) => s.cartArrivalSeq);
-  const openCart = useUIStore((s) => s.openCart);
   const openMobileMenu = useUIStore((s) => s.openMobileMenu);
   const openAreaPicker = useUIStore((s) => s.openAreaPicker);
   const orderType = useSelector((s) => s.checkout.orderType);
@@ -40,7 +36,6 @@ export function Header() {
     };
   }, []);
 
-  const cartLabel = `Open basket, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}`;
   const area = deliveryAreaMap[areaId] || deliveryAreas[0];
   const isCollection = orderType === 'collection';
   const StatusIcon = isCollection ? Store : areaChosen ? Truck : MapPin;
@@ -119,63 +114,6 @@ export function Header() {
               <Phone size={14} aria-hidden="true" />
               {site.phoneDisplay}
             </a>
-
-            {/* App shell (phones + tablets): compact cart icon with live count */}
-            <button
-              type="button"
-              onClick={openCart}
-              data-cart-target="header"
-              className="icon-hover relative inline-flex h-11 w-11 items-center justify-center rounded-full bg-forest text-cream-light shadow-[0_12px_24px_-16px_rgba(7,81,61,0.9)] transition duration-200 hover:bg-forest-deep active:scale-95 lg:hidden"
-              aria-label={cartLabel}
-            >
-              <span
-                key={cartArrivalSeq}
-                data-cart-icon
-                className={`relative inline-flex items-center justify-center ${cartArrivalSeq > 0 ? 'cart-bag-arrive' : ''}`}
-                aria-hidden="true"
-              >
-                {cartArrivalSeq > 0 && <span className="cart-bag-glow" aria-hidden="true" />}
-                <ShoppingBag size={18} className="relative z-10" aria-hidden="true" />
-              </span>
-              <span
-                key={cartCount}
-                className={`absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[0.66rem] font-extrabold leading-none ${
-                  cartCount > 0 ? 'animate-badge-pop bg-gold text-charcoal' : 'bg-cream-light text-forest ring-1 ring-forest/15'
-                }`}
-                aria-hidden="true"
-              >
-                {cartCount}
-              </span>
-            </button>
-
-            {/* Desktop: frosted glass cart pill inside the capsule */}
-            <button
-              type="button"
-              onClick={openCart}
-              data-cart-target="header"
-              className="icon-hover relative hidden items-center gap-2.5 rounded-full border border-white/80 bg-white/70 py-2 pl-4 pr-2.5 text-sm font-bold tracking-[-0.01em] text-forest shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(255,255,255,0.35),0_10px_22px_-14px_rgba(7,81,61,0.5)] transition hover:border-white hover:bg-white/90 active:scale-[0.97] lg:inline-flex"
-              aria-label={cartLabel}
-            >
-              <span
-                key={cartArrivalSeq}
-                data-cart-icon
-                className={`relative inline-flex items-center justify-center ${cartArrivalSeq > 0 ? 'cart-bag-arrive' : ''}`}
-                aria-hidden="true"
-              >
-                {cartArrivalSeq > 0 && <span className="cart-bag-glow" aria-hidden="true" />}
-                <ShoppingBag size={17} className="relative z-10" aria-hidden="true" />
-              </span>
-              <span>Cart</span>
-              <span
-                key={cartCount}
-                className={`flex h-7 min-w-7 items-center justify-center rounded-full px-2 text-[0.75rem] font-extrabold tabular-nums transition-colors ${
-                  cartCount > 0 ? 'animate-badge-pop bg-gold text-charcoal' : 'bg-forest text-cream-light'
-                }`}
-                aria-hidden="true"
-              >
-                {cartCount}
-              </span>
-            </button>
 
             <button
               type="button"

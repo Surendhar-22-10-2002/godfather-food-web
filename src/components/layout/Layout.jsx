@@ -4,6 +4,7 @@ import { Header } from './Header';
 import { Footer } from './Footer';
 import { MobileNav } from './MobileNav';
 import { BottomNav } from './BottomNav';
+import { FloatingCart } from './FloatingCart';
 import { AddedToCartBar } from './AddedToCartBar';
 import { AreaPickerSheet } from './AreaPickerSheet';
 import { CartDrawer } from '../cart/CartDrawer';
@@ -38,6 +39,7 @@ export function Layout() {
       <MobileNav />
       <ItemCustomizeModal />
       <BottomNav />
+      <FloatingCart />
       <AddedToCartBar />
       <AreaPickerSheet />
       <MobileAppPromo />

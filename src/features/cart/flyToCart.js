@@ -27,9 +27,9 @@ function easeInOutCubic(t) {
   return t < 0.5 ? 4 * t * t * t : 1 - ((-2 * t + 2) ** 3) / 2;
 }
 
-/** Centre point of the visible header basket icon (desktop pill or mobile icon). */
+/** Centre point of the visible basket target (floating cart on desktop, dock tab on mobile). */
 function findCartTarget() {
-  const targets = document.querySelectorAll('[data-cart-target="header"]');
+  const targets = document.querySelectorAll('[data-cart-target]');
   for (const el of targets) {
     const rect = el.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) continue;

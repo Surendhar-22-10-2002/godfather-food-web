@@ -110,7 +110,7 @@ export function MobileAppPromo() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 16, scale: 0.97 }}
           transition={{ duration: 0.46, ease: EASE }}
-          className="fixed inset-x-3 bottom-[calc(var(--bottom-nav-offset)+0.75rem)] z-[55] mx-auto max-w-[27rem] lg:inset-x-auto lg:bottom-6 lg:right-6 lg:mx-0 lg:w-[430px] lg:max-w-none"
+          className="fixed inset-x-3 bottom-[calc(var(--bottom-nav-offset)+0.75rem)] z-[55] mx-auto max-w-[27rem] lg:inset-x-auto lg:bottom-24 lg:right-6 lg:mx-0 lg:w-[430px] lg:max-w-none"
         >
           <div className="relative rounded-[1.6rem] border border-gold/45 bg-forest text-cream-light shadow-[0_34px_70px_-24px_rgba(0,0,0,0.7)]">
             <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]" aria-hidden="true">

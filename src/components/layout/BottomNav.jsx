@@ -61,9 +61,13 @@ export function BottomNav() {
                   <Link
                     to={tab.to}
                     aria-current={active ? 'page' : undefined}
+                    data-cart-target={tab.showBadge ? 'cart' : undefined}
                     className="icon-hover group relative flex h-full flex-col items-center justify-center gap-1 rounded-full text-[0.64rem] font-semibold tracking-[-0.005em] transition-colors duration-200 active:bg-forest/5"
                   >
-                    <span className="relative flex h-7 w-12 items-center justify-center">
+                    <span
+                      data-cart-icon={tab.showBadge ? true : undefined}
+                      className="relative flex h-7 w-12 items-center justify-center"
+                    >
                       {active && (
                         <LazyMotionTag
                           as="span"
