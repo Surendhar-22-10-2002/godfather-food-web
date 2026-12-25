@@ -10,7 +10,8 @@
 import { useState, useEffect } from 'react';
 import { motionPromise } from '../../features/motion/motion';
 
-export function LazyAnimatePresence({ children, ...props }) {
+export function LazyAnimatePresence(props = {}) {
+  const { children, ...rest } = props;
   const [AnimatePresence, setAnimatePresence] = useState(null);
 
   useEffect(() => {
@@ -25,9 +26,9 @@ export function LazyAnimatePresence({ children, ...props }) {
     };
   }, []);
 
-  // Guard against null/undefined children (e.g. inside createPortal)
-  const safeChildren = children ?? null;
-
-  if (!AnimatePresence) return <>{safeChildren}</>;
-  return <AnimatePresence {...props}>{safeChildren}</AnimatePresence>;
+  // Before framer-motion loads, just show children without exit animation.
+  if (!AnimatePresence) {
+    return children != null ? <>{children}</> : null;
+  }
+  return <AnimatePresence {...rest}>{children}</AnimatePresence>;
 }
