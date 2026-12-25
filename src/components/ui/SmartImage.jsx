@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { imageManifest } from '../../features/images/imageManifest';
 
 const FALLBACK_SRC = '/images/menu/spread.webp';
@@ -47,7 +47,7 @@ export function SmartImage({
   const [failed, setFailed] = useState(false);
   const useFallback = failed || !src;
   const finalSrc = useFallback ? FALLBACK_SRC : src;
-  const sources = useFallback ? null : buildSources(src);
+  const sources = useMemo(() => (useFallback ? null : buildSources(src)), [useFallback, src]);
 
   return (
     <div className={`${/(^|\s)(absolute|fixed)(\s|$)/.test(className) ? '' : 'relative '}overflow-hidden ${transparent ? '' : 'bg-cream-deep'} ${className}`}>

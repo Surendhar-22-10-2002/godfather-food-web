@@ -125,7 +125,7 @@ export function CategoryArcNav({ items, activeId, onSelect }) {
     const update = () => setWidth(Math.round(el.clientWidth));
     update();
     if (typeof ResizeObserver === 'undefined') {
-      window.addEventListener('resize', update);
+      window.addEventListener('resize', update, { passive: true });
       return () => window.removeEventListener('resize', update);
     }
     const observer = new ResizeObserver(update);

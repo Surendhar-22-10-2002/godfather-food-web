@@ -258,7 +258,7 @@ export default function MenuPage() {
         if (!disposed) setup();
       }, 160);
     };
-    window.addEventListener('resize', onResize);
+    window.addEventListener('resize', onResize, { passive: true });
     return () => {
       disposed = true;
       window.clearTimeout(resizeTimer);
