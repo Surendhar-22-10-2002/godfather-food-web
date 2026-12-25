@@ -1,5 +1,6 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { LazyMotionTag } from '../ui/LazyMotionTag';
 import { ArrowRight, Clock, MapPin, Phone } from 'lucide-react';
 import { SmartImage } from '../ui/SmartImage';
 import { categories } from '../../features/menu/data/categories';
@@ -7,22 +8,40 @@ import { menuItems } from '../../features/menu/data/menuData';
 import { offers, munchBoxOptions } from '../../features/menu/data/offers';
 import { getOpeningStatus, site } from '../../features/menu/data/site';
 import { usePointerParallax } from '../../hooks/usePointerParallax';
+import { prefersReducedMotion } from '../../hooks/useMediaQuery';
 
 /**
  * Cinematic hero: editorial copy sits beside a layered food stage built from
  * the arch-framed feast photo and transparent food renders. Pointer movement
  * shifts each layer by a different amount (desktop, fine pointers only) and
  * scrolling adds a gentle depth drift — no scroll-jacking, no continuous spin.
+ *
+ * Scroll-driven drift is implemented with a passive scroll listener + linear
+ * interpolation instead of framer-motion's useScroll/useTransform, so
+ * framer-motion loads on demand only when other components need it.
  */
 export function Hero() {
   const status = getOpeningStatus();
   const sectionRef = usePointerParallax();
-  const reduceMotion = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end start'] });
-  const archDrift = useTransform(scrollYProgress, [0, 1], ['0%', '9%']);
-  const backDrift = useTransform(scrollYProgress, [0, 1], ['0%', '30%']);
-  const frontDrift = useTransform(scrollYProgress, [0, 1], ['0%', '-16%']);
-  const drift = (value) => (reduceMotion ? undefined : value);
+  const reduceMotion = prefersReducedMotion();
+
+  // Scroll-driven parallax drift (0..1) computed from a passive scroll listener.
+  const [scrollYProgress, setScrollYProgress] = useState(0);
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return undefined;
+    const onScroll = () => {
+      const rect = el.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const progress = Math.max(0, Math.min(1, (window.innerHeight - rect.top) / (window.innerHeight + rect.height)));
+      setScrollYProgress(progress);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [sectionRef]);
+
+  const drift = (pct) => (reduceMotion ? undefined : `${pct * scrollYProgress}%`);
 
   return (
     <section ref={sectionRef} className="hero-section surface-forest relative overflow-hidden">
@@ -66,9 +85,6 @@ export function Hero() {
           </div>
 
           {/* Layered 3D food stage */}
-          {/* The stage is the LCP image on desktop/mobile: no opacity-0 fade-up
-              on this wrapper so the food photos paint the moment they decode.
-              The copy and CTA blocks below keep their staggered entrance. */}
           <div className="hero-stage relative order-2 mx-auto mt-8 w-full max-w-[430px] sm:max-w-[520px] lg:order-none lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:mt-0 lg:max-w-[600px] lg:self-center">
             {/* Warm key light behind the arch */}
             <div
@@ -86,7 +102,11 @@ export function Hero() {
               className="hero-layer relative z-[2] mx-auto w-[77%]"
               style={{ '--parallax-x': '10px', '--parallax-y': '8px' }}
             >
-              <motion.div style={{ y: drift(archDrift) }} className="preserve-3d relative">
+              <LazyMotionTag
+                as="div"
+                style={{ y: drift(9) }}
+                className="preserve-3d relative"
+              >
                 <div
                   className="arch-frame pointer-events-none absolute -inset-[9px] border border-gold/25 sm:-inset-[11px]"
                   aria-hidden="true"
@@ -109,7 +129,7 @@ export function Hero() {
                     aria-hidden="true"
                   />
                 </div>
-              </motion.div>
+              </LazyMotionTag>
             </div>
 
             {/* Pizza — floating upper right, deepest drift */}
@@ -117,7 +137,7 @@ export function Hero() {
               className="hero-layer absolute right-[-6%] top-[0%] z-[3] w-[43%] max-w-[236px] sm:right-[-7%] lg:right-[-8%]"
               style={{ '--parallax-x': '40px', '--parallax-y': '28px' }}
             >
-              <motion.div style={{ y: drift(backDrift) }}>
+              <LazyMotionTag as="div" style={{ y: drift(30) }}>
                 <div className="hero-cutout" style={{ '--float-rotate': '8deg', animationDelay: '1.1s' }}>
                   <SmartImage
                     src="/images/hero/hero-pizza.webp"
@@ -129,7 +149,7 @@ export function Hero() {
                     sizes="(min-width: 1024px) 236px, 43vw"
                   />
                 </div>
-              </motion.div>
+              </LazyMotionTag>
             </div>
 
             {/* Burger — foreground lower left */}
@@ -137,7 +157,7 @@ export function Hero() {
               className="hero-layer absolute bottom-[1%] left-[-4%] z-[5] w-[47%] max-w-[260px] sm:left-[-3%] lg:left-[-6%]"
               style={{ '--parallax-x': '26px', '--parallax-y': '18px' }}
             >
-              <motion.div style={{ y: drift(frontDrift) }}>
+              <LazyMotionTag as="div" style={{ y: drift(-16) }}>
                 <div className="hero-cutout" style={{ '--float-rotate': '-7deg' }}>
                   <SmartImage
                     src="/images/hero/hero-burger.webp"
@@ -149,7 +169,7 @@ export function Hero() {
                     sizes="(min-width: 1024px) 260px, 47vw"
                   />
                 </div>
-              </motion.div>
+              </LazyMotionTag>
             </div>
 
             {/* Flame-grilled wrap — foreground lower right */}
@@ -157,7 +177,7 @@ export function Hero() {
               className="hero-layer absolute bottom-[-3%] right-[-5%] z-[4] w-[45%] max-w-[246px] sm:right-[-6%] lg:right-[-7%]"
               style={{ '--parallax-x': '50px', '--parallax-y': '34px' }}
             >
-              <motion.div style={{ y: drift(frontDrift) }}>
+              <LazyMotionTag as="div" style={{ y: drift(-16) }}>
                 <div className="hero-cutout" style={{ '--float-rotate': '5deg', animationDelay: '0.6s' }}>
                   <SmartImage
                     src="/images/hero/hero-wrap.webp"
@@ -168,7 +188,7 @@ export function Hero() {
                     sizes="(min-width: 1024px) 246px, 45vw"
                   />
                 </div>
-              </motion.div>
+              </LazyMotionTag>
             </div>
 
             {/* House seal — overlapping the arch's upper left */}

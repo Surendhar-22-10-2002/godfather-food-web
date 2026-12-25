@@ -1,6 +1,7 @@
 import { useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { LazyMotionTag } from './LazyMotionTag';
+import { LazyAnimatePresence } from './LazyAnimatePresence';
 import { X } from 'lucide-react';
 import { useDialogBehaviour } from '../../hooks/useDialogBehaviour';
 
@@ -16,9 +17,10 @@ export function Drawer({ open, onClose, title, eyebrow, children, footer, side =
   const offscreen = side === 'right' ? '100%' : '-100%';
 
   return createPortal(
-    <AnimatePresence>
+    <LazyAnimatePresence>
       {open && (
-        <motion.div
+        <LazyMotionTag
+          as="div"
           className="fixed inset-0 z-[95]"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -26,8 +28,9 @@ export function Drawer({ open, onClose, title, eyebrow, children, footer, side =
           transition={{ duration: 0.22 }}
         >
           <div className="modal-backdrop absolute inset-0" onClick={onClose} aria-hidden="true" />
-          <motion.aside
+          <LazyMotionTag
             ref={panelRef}
+            as="aside"
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
@@ -66,10 +69,10 @@ export function Drawer({ open, onClose, title, eyebrow, children, footer, side =
                 {footer}
               </div>
             )}
-          </motion.aside>
-        </motion.div>
+          </LazyMotionTag>
+        </LazyMotionTag>
       )}
-    </AnimatePresence>,
+    </LazyAnimatePresence>,
     document.body,
   );
 }

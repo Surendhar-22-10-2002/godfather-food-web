@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { LazyMotionTag } from '../ui/LazyMotionTag';
+import { LazyAnimatePresence } from '../ui/LazyAnimatePresence';
 import { ArrowRight, Smartphone, X } from 'lucide-react';
 import { AppPhoneMockup } from '../ui/AppPhoneMockup';
 import { APP_PROMO, APP_PROMO_SECTION_ID } from '../../features/appPromo/promoCopy';
@@ -99,10 +100,11 @@ export function MobileAppPromo() {
   const open = visible && !suppressed;
 
   return (
-    <AnimatePresence>
+    <LazyAnimatePresence>
       {open && (
-        <motion.aside
+        <LazyMotionTag
           key="app-promo-popup"
+          as="aside"
           aria-labelledby="app-promo-popup-title"
           initial={{ opacity: 0, y: 26, scale: 0.97 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -158,8 +160,8 @@ export function MobileAppPromo() {
               </div>
             </div>
           </div>
-        </motion.aside>
+        </LazyMotionTag>
       )}
-    </AnimatePresence>
+    </LazyAnimatePresence>
   );
 }

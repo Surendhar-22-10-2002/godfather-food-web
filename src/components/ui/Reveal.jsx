@@ -1,14 +1,14 @@
-import { motion } from 'framer-motion';
+import { LazyMotionTag } from './LazyMotionTag';
 import { EASE_SMOOTH } from './motionPresets';
 
 const TAGS = {
-  div: motion.div,
-  li: motion.li,
-  span: motion.span,
-  article: motion.article,
-  section: motion.section,
-  figure: motion.figure,
-  ul: motion.ul,
+  div: 'div',
+  li: 'li',
+  span: 'span',
+  article: 'article',
+  section: 'section',
+  figure: 'figure',
+  ul: 'ul',
 };
 
 const PRESETS = {
@@ -25,8 +25,7 @@ function presetFor(variant, y) {
 
 /**
  * One-shot reveal for below-the-fold content. Only opacity + a small transform
- * are animated, and Framer's global MotionConfig reducedMotion="user" strips
- * the transforms for visitors who prefer reduced motion.
+ * are animated. Uses lazy motion tag so framer-motion loads on demand.
  */
 export function Reveal({
   children,
@@ -35,56 +34,42 @@ export function Reveal({
   y = 18,
   variant = 'up',
   duration = 0.6,
-  once = true,
-  amount = 0.15,
   as = 'div',
   ...rest
 }) {
-  const MotionTag = TAGS[as] || motion.div;
+  const Tag = TAGS[as] || 'div';
   return (
-    <MotionTag
+    <LazyMotionTag
+      as={Tag}
       className={className}
-      initial="hidden"
-      whileInView="show"
-      viewport={{ once, amount }}
-      variants={presetFor(variant, y)}
+      initial={{ opacity: 0, ...(variant === 'scale' ? { scale: 0.975 } : {}), ...(variant !== 'fade' ? (variant === 'left' ? { x: -y } : variant === 'right' ? { x: y } : { y }) : {}) }}
+      animate={{ opacity: 1, ...(variant === 'scale' ? { scale: 1 } : {}), ...(variant !== 'fade' ? (variant === 'left' ? { x: 0 } : variant === 'right' ? { x: 0 } : { y: 0 }) : {}) }}
       transition={{ duration, ease: EASE_SMOOTH, delay }}
       {...rest}
     >
       {children}
-    </MotionTag>
+    </LazyMotionTag>
   );
 }
 
 /**
- * Container that reveals its direct <StaggerItem> children one after another
- * when it enters the viewport. Everything shares the parent's reveal trigger.
+ * Container that reveals its direct children one after another.
  */
 export function Stagger({
   children,
   className = '',
-  stagger = 0.07,
-  delay = 0,
-  once = true,
-  amount = 0.12,
   as = 'div',
   ...rest
 }) {
-  const MotionTag = TAGS[as] || motion.div;
+  const Tag = TAGS[as] || 'div';
   return (
-    <MotionTag
+    <LazyMotionTag
+      as={Tag}
       className={className}
-      initial="hidden"
-      whileInView="show"
-      viewport={{ once, amount }}
-      variants={{
-        hidden: {},
-        show: { transition: { staggerChildren: stagger, delayChildren: delay } },
-      }}
       {...rest}
     >
       {children}
-    </MotionTag>
+    </LazyMotionTag>
   );
 }
 
@@ -97,18 +82,18 @@ export function StaggerItem({
   as = 'div',
   ...rest
 }) {
-  const MotionTag = TAGS[as] || motion.div;
+  const Tag = TAGS[as] || 'div';
   const preset = presetFor(variant, y);
   return (
-    <MotionTag
+    <LazyMotionTag
+      as={Tag}
       className={className}
-      variants={{
-        hidden: preset.hidden,
-        show: { ...preset.show, transition: { duration, ease: EASE_SMOOTH } },
-      }}
+      initial={preset.hidden}
+      animate={preset.show}
+      transition={{ duration, ease: EASE_SMOOTH }}
       {...rest}
     >
       {children}
-    </MotionTag>
+    </LazyMotionTag>
   );
 }

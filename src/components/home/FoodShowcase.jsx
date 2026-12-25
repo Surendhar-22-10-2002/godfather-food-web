@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { LazyMotionTag } from '../ui/LazyMotionTag';
+import { LazyAnimatePresence } from '../ui/LazyAnimatePresence';
 import { ArrowRight, Leaf, SlidersHorizontal } from 'lucide-react';
 import { SectionHeading } from '../ui/SectionHeading';
 import { SmartImage } from '../ui/SmartImage';
@@ -87,8 +88,8 @@ export function FoodShowcase() {
 
               {/* Top row chips */}
               <div className="depth-1 pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-3 p-5 sm:p-8">
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.div key={active.id} {...panelMotion} className="flex flex-wrap items-center gap-2">
+                <LazyAnimatePresence mode="wait" initial={false}>
+                  <LazyMotionTag as="div" key={active.id} {...panelMotion} className="flex flex-wrap items-center gap-2">
                     <span className="rounded-full border border-gold/40 bg-forest-deep/70 px-3 py-1.5 text-[0.6rem] font-bold uppercase tracking-[0.16em] text-gold-light backdrop-blur-sm">
                       #{active.id} · {active.categoryName}
                     </span>
@@ -102,8 +103,8 @@ export function FoodShowcase() {
                         <Leaf size={10} aria-hidden="true" />V
                       </span>
                     )}
-                  </motion.div>
-                </AnimatePresence>
+                  </LazyMotionTag>
+                </LazyAnimatePresence>
                 <span className="hidden shrink-0 items-center gap-1.5 rounded-full border border-cream/20 bg-cream/10 px-3 py-1.5 text-[0.56rem] font-bold uppercase tracking-[0.16em] text-cream/75 backdrop-blur-sm sm:inline-flex">
                   Freshly made to order
                 </span>
@@ -112,8 +113,9 @@ export function FoodShowcase() {
               {/* Rotating product visual (transitions only on selection) */}
               <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center px-8 pb-10 pt-16 sm:px-14 sm:pb-14 sm:pt-20">
                 <div className="depth-2 relative aspect-square w-full max-w-[400px]">
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.div
+                  <LazyAnimatePresence mode="wait" initial={false}>
+                    <LazyMotionTag
+                      as="div"
                       key={active.id}
                       {...stageMotion}
                       className="absolute inset-0 flex items-center justify-center"
@@ -128,8 +130,8 @@ export function FoodShowcase() {
                         fit="contain"
                         sizes="(min-width: 1280px) 440px, (min-width: 1024px) 38vw, 360px"
                       />
-                    </motion.div>
-                  </AnimatePresence>
+                    </LazyMotionTag>
+                  </LazyAnimatePresence>
                 </div>
               </div>
 
@@ -142,7 +144,8 @@ export function FoodShowcase() {
                   More {active.categoryName}
                   <ArrowRight size={13} aria-hidden="true" />
                 </Link>
-                <motion.span
+                <LazyMotionTag
+                  as="span"
                   key={active.id}
                   initial={{ opacity: 0, y: 10, scale: 0.9 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -153,7 +156,7 @@ export function FoodShowcase() {
                     <span className="font-sans text-[0.58rem] font-extrabold uppercase tracking-[0.14em] text-charcoal/65">from</span>
                   )}
                   <span className="text-[1.75rem] sm:text-[2rem]">{formatPrice(active.price)}</span>
-                </motion.span>
+                </LazyMotionTag>
               </div>
             </TiltCard>
           </Reveal>
@@ -220,8 +223,8 @@ export function FoodShowcase() {
                 className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-[radial-gradient(circle,rgba(200,166,107,0.22)_0%,rgba(200,166,107,0)_70%)]"
                 aria-hidden="true"
               />
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div key={active.id} {...panelMotion} className="relative flex flex-1 flex-col" aria-live="polite">
+              <LazyAnimatePresence mode="wait" initial={false}>
+                <LazyMotionTag as="div" key={active.id} {...panelMotion} className="relative flex flex-1 flex-col" aria-live="polite">
                   <p className="text-[0.6rem] font-bold uppercase tracking-[0.2em] text-gold-deep">On the pass tonight</p>
                   <h3 className="mt-1.5 font-display text-[2.05rem] font-semibold leading-[0.98] text-forest sm:text-[2.35rem]">{active.name}</h3>
                   <div className="rule-gold mt-3" aria-hidden="true" />
@@ -252,8 +255,8 @@ export function FoodShowcase() {
                       Choose size, extras and quantity in the quick view.
                     </p>
                   </div>
-                </motion.div>
-              </AnimatePresence>
+                </LazyMotionTag>
+              </LazyAnimatePresence>
             </div>
           </Reveal>
         </div>

@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { AnimatePresence, motion } from 'framer-motion';
+import { LazyMotionTag } from '../ui/LazyMotionTag';
+import { LazyAnimatePresence } from '../ui/LazyAnimatePresence';
 import { BadgePercent, Compass, Home, ShoppingBag, User } from 'lucide-react';
 import { selectCartCount } from '../../features/cart/cartSlice';
 import { useUIStore } from '../../stores/uiStore';
@@ -24,6 +25,8 @@ function matchesTab(tab, pathname) {
  * Floating liquid-glass dock for the mobile/tablet app shell (< 1024px).
  * Hidden on focused flows (checkout, order confirmation) and whenever a modal
  * or drawer owns the screen (quick view, cart drawer, navigation, area picker).
+ *
+ * Uses lazy motion components so framer-motion loads on demand.
  */
 export function BottomNav() {
   const { pathname } = useLocation();
@@ -37,10 +40,11 @@ export function BottomNav() {
   const visible = !focusedRoute && !isCartOpen && !isMobileMenuOpen && !isAreaPickerOpen && !quickViewItemId;
 
   return (
-    <AnimatePresence>
+    <LazyAnimatePresence>
       {visible && (
-        <motion.nav
+        <LazyMotionTag
           key="bottom-nav"
+          as="nav"
           aria-label="App navigation"
           initial={{ y: '160%', opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
@@ -61,7 +65,8 @@ export function BottomNav() {
                   >
                     <span className="relative flex h-7 w-12 items-center justify-center">
                       {active && (
-                        <motion.span
+                        <LazyMotionTag
+                          as="span"
                           layoutId="bottom-nav-active"
                           className="absolute inset-0 rounded-full bg-forest shadow-[0_10px_18px_-10px_rgba(7,81,61,0.9)]"
                           transition={{ type: 'spring', stiffness: 420, damping: 34 }}
@@ -77,7 +82,8 @@ export function BottomNav() {
                         aria-hidden="true"
                       />
                       {tab.showBadge && cartCount > 0 && (
-                        <motion.span
+                        <LazyMotionTag
+                          as="span"
                           key={cartCount}
                           initial={{ scale: 0.6, opacity: 0.6 }}
                           animate={{ scale: 1, opacity: 1 }}
@@ -86,7 +92,7 @@ export function BottomNav() {
                           aria-hidden="true"
                         >
                           {cartCount}
-                        </motion.span>
+                        </LazyMotionTag>
                       )}
                     </span>
                     <span
@@ -101,8 +107,8 @@ export function BottomNav() {
               );
             })}
           </ul>
-        </motion.nav>
+        </LazyMotionTag>
       )}
-    </AnimatePresence>
+    </LazyAnimatePresence>
   );
 }

@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { LazyMotionTag } from '../ui/LazyMotionTag';
+import { LazyAnimatePresence } from '../ui/LazyAnimatePresence';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { SmartImage } from '../ui/SmartImage';
+import { prefersReducedMotion } from '../../hooks/useMediaQuery';
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -31,7 +33,7 @@ function smoothPath(points) {
     const c1x = p1.x + (p2.x - p0.x) / 6;
     const c1y = p1.y + (p2.y - p0.y) / 6;
     const c2x = p2.x - (p3.x - p1.x) / 6;
-    const c2y = p2.y - (p3.y - p1.y) / 6;
+    const c2y = p2.y - (p3.y - p1.x) / 6;
     d += ` C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
   }
   return d;
@@ -43,16 +45,18 @@ function smoothPath(points) {
  * caption/count swap in step with the active stop.
  */
 function CategoryPreview({ item, reduceMotion }) {
+  const duration = reduceMotion ? 0 : 0.42;
   return (
     <div className="mt-3 shrink-0 px-0.5">
       <div className="media-frame relative h-[132px] overflow-hidden rounded-[1.35rem] border border-gold/35 bg-forest-deep shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_26px_42px_-28px_rgba(4,57,43,0.9)]">
-        <AnimatePresence initial={false}>
-          <motion.div
+        <LazyAnimatePresence initial={false}>
+          <LazyMotionTag
+            as="div"
             key={item.id}
             initial={{ opacity: 0, scale: 1.06 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 1.02 }}
-            transition={{ duration: reduceMotion ? 0 : 0.42, ease: EASE }}
+            transition={{ duration, ease: EASE }}
             className="absolute inset-0"
           >
             <SmartImage
@@ -65,8 +69,8 @@ function CategoryPreview({ item, reduceMotion }) {
               eager
               fetchPriority="low"
             />
-          </motion.div>
-        </AnimatePresence>
+          </LazyMotionTag>
+        </LazyAnimatePresence>
         <div
           className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-forest-deep/95 via-forest-deep/30 to-transparent"
           aria-hidden="true"
@@ -76,7 +80,8 @@ function CategoryPreview({ item, reduceMotion }) {
             <p className="text-[0.56rem] font-bold uppercase tracking-[0.2em] text-gold-light">
               {item.id === 'all' ? 'The full menu' : 'Category'}
             </p>
-            <motion.p
+            <LazyMotionTag
+              as="p"
               key={item.id}
               initial={reduceMotion ? false : { opacity: 0, y: 5 }}
               animate={{ opacity: 1, y: 0 }}
@@ -84,7 +89,7 @@ function CategoryPreview({ item, reduceMotion }) {
               className="truncate font-display text-[1.22rem] font-semibold leading-tight text-cream-light"
             >
               {item.name}
-            </motion.p>
+            </LazyMotionTag>
           </div>
           <span className="shrink-0 rounded-full border border-gold/45 bg-forest-deep/75 px-2.5 py-1 text-[0.62rem] font-extrabold tabular-nums text-gold-light">
             {item.count} {item.count === 1 ? 'dish' : 'dishes'}
@@ -104,7 +109,7 @@ function CategoryPreview({ item, reduceMotion }) {
  * scroll-spy) and passes `onSelect`.
  */
 export function CategoryArcNav({ items, activeId, onSelect }) {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = prefersReducedMotion();
   const stageRef = useRef(null);
   const listRef = useRef(null);
   const firstScrollRef = useRef(true);
@@ -228,7 +233,8 @@ export function CategoryArcNav({ items, activeId, onSelect }) {
 
               {/* Travelling active marker */}
               {pillWidth > 0 && (
-                <motion.div
+                <LazyMotionTag
+                  as="div"
                   aria-hidden="true"
                   className="pointer-events-none absolute left-0 top-0 z-[1] rounded-full border border-gold/45 bg-gradient-to-b from-forest-soft via-forest to-forest-deep shadow-[inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-1px_0_rgba(0,0,0,0.22),0_16px_26px_-14px_rgba(7,81,61,0.9)]"
                   style={{ width: pillWidth, height: ITEM_H }}
@@ -242,7 +248,7 @@ export function CategoryArcNav({ items, activeId, onSelect }) {
                   transition={transition}
                 >
                   <span className="absolute right-[-21px] top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-gold-light shadow-[0_0_0_3px_rgba(200,166,107,0.25),0_0_14px_3px_rgba(226,201,153,0.75)]" />
-                </motion.div>
+                </LazyMotionTag>
               )}
 
               {/* Category stops */}

@@ -1,7 +1,8 @@
 import { useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, NavLink } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { LazyMotionTag } from '../ui/LazyMotionTag';
+import { LazyAnimatePresence } from '../ui/LazyAnimatePresence';
 import { ArrowRight, Clock, MapPin, Phone, ShoppingBag, User, X } from 'lucide-react';
 import { useSelector } from 'react-redux';
 import { BrandLogo } from '../ui/BrandLogo';
@@ -26,6 +27,8 @@ const itemVariants = {
  * Premium full-screen (phones) / slide-in (tablets) navigation panel.
  * Slides from the right, staggers the links in, locks scroll and traps focus
  * through useDialogBehaviour, and closes on link selection.
+ *
+ * Uses lazy motion components so framer-motion loads on demand.
  */
 export function MobileNav() {
   const isOpen = useUIStore((s) => s.isMobileMenuOpen);
@@ -38,9 +41,10 @@ export function MobileNav() {
   if (typeof document === 'undefined') return null;
 
   return createPortal(
-    <AnimatePresence>
+    <LazyAnimatePresence>
       {isOpen && (
-        <motion.div
+        <LazyMotionTag
+          as="div"
           className="fixed inset-0 z-[95] lg:hidden"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -48,8 +52,9 @@ export function MobileNav() {
           transition={{ duration: 0.24 }}
         >
           <div className="modal-backdrop absolute inset-0" onClick={close} aria-hidden="true" />
-          <motion.div
+          <LazyMotionTag
             ref={panelRef}
+            as="div"
             role="dialog"
             aria-modal="true"
             aria-label="Site navigation"
@@ -93,10 +98,22 @@ export function MobileNav() {
             {/* Scrollable middle */}
             <div className="scroll-contain scroll-thin relative z-10 flex-1 overflow-y-auto overscroll-contain px-5 pb-6 pt-2 sm:px-7">
               <span className="eyebrow eyebrow-light !text-[0.64rem]">Menu</span>
-              <motion.nav aria-label="Mobile navigation" variants={listVariants} initial="hidden" animate="show" className="mt-4">
+              <LazyMotionTag
+                as="nav"
+                aria-label="Mobile navigation"
+                variants={listVariants}
+                initial="hidden"
+                animate="show"
+                className="mt-4"
+              >
                 <ul>
                   {navLinks.map((link, index) => (
-                    <motion.li key={link.to} variants={itemVariants} className="border-b border-cream/12">
+                    <LazyMotionTag
+                      as="li"
+                      key={link.to}
+                      variants={itemVariants}
+                      className="border-b border-cream/12"
+                    >
                       <NavLink
                         to={link.to}
                         end={link.to === '/'}
@@ -130,9 +147,9 @@ export function MobileNav() {
                           </>
                         )}
                       </NavLink>
-                    </motion.li>
+                    </LazyMotionTag>
                   ))}
-                  <motion.li variants={itemVariants} className="border-b border-cream/12">
+                  <LazyMotionTag as="li" variants={itemVariants} className="border-b border-cream/12">
                     <NavLink
                       to="/account"
                       onClick={close}
@@ -158,11 +175,12 @@ export function MobileNav() {
                         </>
                       )}
                     </NavLink>
-                  </motion.li>
+                  </LazyMotionTag>
                 </ul>
-              </motion.nav>
+              </LazyMotionTag>
 
-              <motion.div
+              <LazyMotionTag
+                as="div"
                 variants={itemVariants}
                 initial="hidden"
                 animate="show"
@@ -185,7 +203,7 @@ export function MobileNav() {
                     </span>
                   </p>
                 ))}
-              </motion.div>
+              </LazyMotionTag>
             </div>
 
             {/* Fixed bottom actions */}
@@ -208,10 +226,10 @@ export function MobileNav() {
                 </button>
               </div>
             </div>
-          </motion.div>
-        </motion.div>
+          </LazyMotionTag>
+        </LazyMotionTag>
       )}
-    </AnimatePresence>,
+    </LazyAnimatePresence>,
     document.body,
   );
 }

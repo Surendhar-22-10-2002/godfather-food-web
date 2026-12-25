@@ -1,6 +1,7 @@
 import { useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { LazyMotionTag } from './LazyMotionTag';
+import { LazyAnimatePresence } from './LazyAnimatePresence';
 import { X } from 'lucide-react';
 import { useDialogBehaviour } from '../../hooks/useDialogBehaviour';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
@@ -18,6 +19,9 @@ const EASE = [0.22, 1, 0.36, 1];
  * Dialog that behaves as a premium bottom sheet on phones (slides up from the
  * bottom edge, drag handle, safe-area footer) and a centred modal on tablets
  * and desktops.
+ *
+ * Uses lazy motion components so framer-motion loads on demand instead of
+ * blocking the initial bundle.
  */
 export function Modal({ open, onClose, title, eyebrow, children, footer, size = 'md' }) {
   const panelRef = useRef(null);
@@ -28,9 +32,10 @@ export function Modal({ open, onClose, title, eyebrow, children, footer, size = 
   if (typeof document === 'undefined') return null;
 
   return createPortal(
-    <AnimatePresence>
+    <LazyAnimatePresence>
       {open && (
-        <motion.div
+        <LazyMotionTag
+          as="div"
           className="fixed inset-0 z-[90] flex items-end justify-center sm:items-center sm:p-6"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -38,8 +43,9 @@ export function Modal({ open, onClose, title, eyebrow, children, footer, size = 
           transition={{ duration: 0.22 }}
         >
           <div className="modal-backdrop absolute inset-0" onClick={onClose} aria-hidden="true" />
-          <motion.div
+          <LazyMotionTag
             ref={panelRef}
+            as="div"
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
@@ -82,10 +88,10 @@ export function Modal({ open, onClose, title, eyebrow, children, footer, size = 
                 {footer}
               </div>
             )}
-          </motion.div>
-        </motion.div>
+          </LazyMotionTag>
+        </LazyMotionTag>
       )}
-    </AnimatePresence>,
+    </LazyAnimatePresence>,
     document.body,
   );
 }

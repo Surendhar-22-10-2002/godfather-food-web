@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { LazyMotionTag } from '../ui/LazyMotionTag';
+import { LazyAnimatePresence } from '../ui/LazyAnimatePresence';
 import { Check } from 'lucide-react';
 import { useUIStore } from '../../stores/uiStore';
 
@@ -10,6 +11,8 @@ const EASE = [0.22, 1, 0.36, 1];
  * Compact, single-instance confirmation bar for the mobile app shell. Sits
  * above the bottom navigation, announces itself politely, and auto-dismisses.
  * On desktop (>= 1024px) the existing drawer/inline feedback is kept instead.
+ *
+ * Uses lazy motion components so framer-motion loads on demand.
  */
 export function AddedToCartBar() {
   const { pathname } = useLocation();
@@ -30,10 +33,11 @@ export function AddedToCartBar() {
   const show = Boolean(notice) && !onCartRoute && !overlayOpen;
 
   return (
-    <AnimatePresence>
+    <LazyAnimatePresence>
       {show && (
-        <motion.div
+        <LazyMotionTag
           key={notice.id}
+          as="div"
           role="status"
           aria-live="polite"
           initial={{ opacity: 0, y: 18, scale: 0.98 }}
@@ -61,8 +65,8 @@ export function AddedToCartBar() {
               View Cart
             </Link>
           </div>
-        </motion.div>
+        </LazyMotionTag>
       )}
-    </AnimatePresence>
+    </LazyAnimatePresence>
   );
 }

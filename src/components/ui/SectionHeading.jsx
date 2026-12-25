@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { LazyMotionTag } from './LazyMotionTag';
 import { EASE_SMOOTH } from './motionPresets';
 
 const lineVariants = {
@@ -12,7 +12,7 @@ export function SectionHeading({ eyebrow, title, lead, align = 'left', light = f
     <div className={`flex max-w-3xl flex-col ${alignClass} ${className}`}>
       {eyebrow && (
         <span className={`eyebrow eyebrow-lined ${light ? 'eyebrow-light' : ''}`}>
-          <motion.span className="eyebrow-line" variants={lineVariants} aria-hidden="true" />
+          <LazyMotionTag as="span" className="eyebrow-line" variants={lineVariants} aria-hidden="true" />
           {eyebrow}
         </span>
       )}
