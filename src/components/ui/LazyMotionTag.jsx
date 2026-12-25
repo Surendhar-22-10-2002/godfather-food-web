@@ -46,7 +46,9 @@ const MOTION_PROPS = new Set([
 const tagCache = {};
 
 export function LazyMotionTag({ as = 'div', children, ...props }) {
-  const [MotionTag, setMotionTag] = useState(() => tagCache[as] || null);
+  // Store in an object: passing a component function directly to a state
+  // setter makes React call it as an updater with the previous state (null).
+  const [loaded, setLoaded] = useState(() => (tagCache[as] ? { as, Comp: tagCache[as] } : null));
 
   useEffect(() => {
     if (tagCache[as]) return;
@@ -54,7 +56,7 @@ export function LazyMotionTag({ as = 'div', children, ...props }) {
     motionPromise.then((m) => {
       if (!cancelled) {
         tagCache[as] = m.motion[as];
-        setMotionTag(m.motion[as]);
+        setLoaded({ as, Comp: m.motion[as] });
       }
     });
     return () => {
@@ -62,6 +64,7 @@ export function LazyMotionTag({ as = 'div', children, ...props }) {
     };
   }, [as]);
 
+  const MotionTag = loaded?.as === as ? loaded.Comp : tagCache[as] || null;
   const Tag = MotionTag || as;
 
   // Before framer-motion loads, strip motion-specific props so they don't

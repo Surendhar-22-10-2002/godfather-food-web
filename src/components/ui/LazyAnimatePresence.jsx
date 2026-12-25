@@ -11,14 +11,16 @@ import { useState, useEffect } from 'react';
 import { motionPromise } from '../../features/motion/motion';
 
 export function LazyAnimatePresence(props = {}) {
-  const { children, ...rest } = props;
-  const [AnimatePresence, setAnimatePresence] = useState(null);
+  const { children, ...rest } = props ?? {};
+  // Store in an object: passing a function directly to a state setter makes
+  // React call it as an updater with the previous state (null).
+  const [presence, setPresence] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
     motionPromise.then((m) => {
       if (!cancelled) {
-        setAnimatePresence(m.AnimatePresence);
+        setPresence({ Comp: m.AnimatePresence });
       }
     });
     return () => {
@@ -27,6 +29,7 @@ export function LazyAnimatePresence(props = {}) {
   }, []);
 
   // Before framer-motion loads, just show children without exit animation.
+  const AnimatePresence = presence?.Comp;
   if (!AnimatePresence) {
     return children != null ? <>{children}</> : null;
   }
