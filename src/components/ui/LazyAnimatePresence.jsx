@@ -14,9 +14,20 @@ export function LazyAnimatePresence({ children, ...props }) {
   const [AnimatePresence, setAnimatePresence] = useState(null);
 
   useEffect(() => {
-    motionPromise.then((m) => setAnimatePresence(m.AnimatePresence));
+    let cancelled = false;
+    motionPromise.then((m) => {
+      if (!cancelled) {
+        setAnimatePresence(m.AnimatePresence);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  if (!AnimatePresence) return <>{children}</>;
-  return <AnimatePresence {...props}>{children}</AnimatePresence>;
+  // Guard against null/undefined children (e.g. inside createPortal)
+  const safeChildren = children ?? null;
+
+  if (!AnimatePresence) return <>{safeChildren}</>;
+  return <AnimatePresence {...props}>{safeChildren}</AnimatePresence>;
 }

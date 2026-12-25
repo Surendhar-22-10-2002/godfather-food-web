@@ -4,13 +4,44 @@
  * Renders a plain HTML element initially (no layout shift), then swaps to
  * framer-motion's `motion.<tag>` once framer-motion is dynamically imported.
  * All props (animate, variants, transition, style, event handlers, etc.) are
- * passed through. Motion-specific props are simply ignored by the plain
- * element before framer-motion loads.
+ * passed through. Motion-specific props (layoutId, etc.) are stripped before
+ * they reach a plain DOM element so React never complains.
  *
  * framer-motion is imported exactly once and cached module-wide.
  */
 import { useState, useEffect } from 'react';
 import { motionPromise } from '../../features/motion/motion';
+
+// Framer-motion-specific props that should never reach a plain DOM element.
+const MOTION_PROPS = new Set([
+  'animate',
+  'initial',
+  'exit',
+  'whileInView',
+  'whileFocus',
+  'whileHover',
+  'whileTap',
+  'drag',
+  'dragConstraints',
+  'dragElastic',
+  'dragMomentum',
+  'layout',
+  'layoutId',
+  'layoutScroll',
+  'layoutRoot',
+  'variant',
+  'variants',
+  'transition',
+  'transformValues',
+  'inherit',
+  'onAnimationComplete',
+  'onAnimationStart',
+  'onBeforeLayoutMeasure',
+  'onLayoutMeasure',
+  'onLayoutAnimationComplete',
+  'onViewportEnter',
+  'onViewportLeave',
+]);
 
 const tagCache = {};
 
@@ -32,5 +63,12 @@ export function LazyMotionTag({ as = 'div', children, ...props }) {
   }, [as]);
 
   const Tag = MotionTag || as;
-  return <Tag {...props}>{children}</Tag>;
+
+  // Before framer-motion loads, strip motion-specific props so they don't
+  // reach the DOM and trigger React warnings.
+  const plainProps = MotionTag
+    ? props
+    : Object.fromEntries(Object.entries(props).filter(([k]) => !MOTION_PROPS.has(k)));
+
+  return <Tag {...plainProps}>{children}</Tag>;
 }
