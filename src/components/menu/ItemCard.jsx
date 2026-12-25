@@ -8,7 +8,7 @@ import { formatPrice, getVariantLabel } from '../../features/menu/menuSelectors'
 import { useUIStore } from '../../stores/uiStore';
 import { SmartImage } from '../ui/SmartImage';
 
-const badgeClass = {
+const badgeMap = {
   NEW: 'badge-new',
   HOUSE: 'badge-house',
   BIGGEST: 'badge-biggest',
@@ -19,10 +19,8 @@ const badgeClass = {
 function ItemBadges({ item }) {
   return (
     <>
-      {item.badges.map((badge) => (
-        <span key={badge} className={`badge ${badgeClass[badge] || 'badge-soft'}`}>
-          {badge}
-        </span>
+      {item.badges.map((b) => (
+        <span key={b} className={`badge ${badgeMap[b] || 'badge-soft'}`}>{b}</span>
       ))}
       {item.vegetarian && (
         <span className="badge badge-veg" title="Vegetarian">
@@ -34,19 +32,11 @@ function ItemBadges({ item }) {
 }
 
 /**
- * Menu card. On phones it is a scannable horizontal row (image left, details
- * middle, price + action right) so all 213 dishes stay easy to browse; from
- * 640px up it becomes the editorial image-top card with hover lift.
- *
- * The action button mirrors the real Redux basket: it shows "Added" (with a
- * check) or "Added 2/3…" while the item is in the basket and returns to
- * Add/Options as soon as the last one is removed. Adding flies a clone of the
- * dish photo up to the header basket.
- *
- * Memoised: `item` objects come from the static menu data and the store
- * actions are stable, so typing in the search box or filtering never
- * re-renders 200+ cards that did not change; the per-card quantity selector
- * returns a number and only re-renders the card whose own count changed.
+ * Ultra-lightweight menu card.
+ * - React.memo: item objects are static, so only the card whose own quantity
+ *   changes re-renders (selectItemQuantity returns a number).
+ * - Transform/opacity only for hover - no layout-property animation.
+ * - Image is a centred, moderately-sized frame (16:9 desktop, square mobile).
  */
 export const ItemCard = memo(function ItemCard({ item }) {
   const dispatch = useDispatch();
@@ -56,14 +46,15 @@ export const ItemCard = memo(function ItemCard({ item }) {
   const itemQuantity = useSelector((state) => selectItemQuantity(state, item.id));
   const imageFrameRef = useRef(null);
 
-  const canCustomise = getExtrasForItem(item, item.variants[0]).length > 0;
+  const variant = item.variants[0];
+  const canCustomise = getExtrasForItem(item, variant).length > 0;
   const hasOptions = item.variants.length > 1 || canCustomise;
-  const hasPriceRange = item.variants.length > 1 && new Set(item.variants.map((v) => v.price)).size > 1;
+  const hasPriceRange =
+    item.variants.length > 1 && new Set(item.variants.map((v) => v.price)).size > 1;
   const hasBadges = item.badges.length > 0 || item.vegetarian;
   const inCart = itemQuantity > 0;
 
   const handleQuickAdd = () => {
-    const variant = item.variants[0];
     const result = dispatch(addItem({ itemId: item.id, variantLabel: variant.label, quantity: 1 }));
     if (result?.payload) {
       flyToCart({ sourceEl: imageFrameRef.current, onArrive: pulseCart });
@@ -71,16 +62,16 @@ export const ItemCard = memo(function ItemCard({ item }) {
     notifyAdded({ name: item.name, quantity: 1 });
   };
 
-  const confirmClass = inCart ? 'animate-btn-confirm' : '';
+  const confirm = inCart ? 'animate-btn-confirm' : '';
 
   return (
     <article className="dish-card group relative flex h-full gap-3 p-3 sm:flex-col sm:gap-0 sm:p-2.5">
-      {/* Framed, medium-ratio dish photo (centred square on phones, 16:9 on larger screens) */}
+      {/* Media frame - source for fly-to-cart clone */}
       <button
         ref={imageFrameRef}
         type="button"
         onClick={() => openQuickView(item.id)}
-        className="media-frame relative aspect-square w-[84px] shrink-0 self-center rounded-[1rem] text-left ring-1 ring-forest/[0.06] min-[400px]:w-[96px] sm:aspect-[16/9] sm:w-full sm:self-auto sm:rounded-[1.08rem]"
+        className="media-frame relative aspect-square w-[84px] shrink-0 self-center rounded-[1rem] ring-1 ring-forest/[0.06] min-[400px]:w-[96px] sm:aspect-[16/9] sm:w-full sm:self-auto sm:rounded-[1.08rem]"
         aria-label={`View details and customise ${item.name}`}
         tabIndex={-1}
       >
@@ -92,16 +83,22 @@ export const ItemCard = memo(function ItemCard({ item }) {
           sizes="(min-width: 1280px) 280px, (min-width: 1024px) 30vw, (min-width: 640px) 46vw, 96px"
         />
         <span
-          className="pointer-events-none absolute inset-0 z-[1] hidden bg-gradient-to-t from-forest-deep/65 via-forest-deep/5 to-transparent opacity-75 transition-opacity duration-500 sm:block group-hover:opacity-100"
+          className="pointer-events-none absolute inset-0 z-[1] hidden bg-gradient-to-t from-forest-deep/65 via-forest-deep/5 to-transparent opacity-75 sm:block group-hover:opacity-100"
           aria-hidden="true"
         />
-        <span className="pointer-events-none absolute bottom-2.5 left-3 z-[3] hidden translate-y-1 text-[0.58rem] font-bold uppercase tracking-[0.18em] text-cream-light opacity-0 transition-all duration-500 sm:block group-hover:translate-y-0 group-hover:opacity-100">
+        <span
+          className="pointer-events-none absolute bottom-2.5 left-3 z-[3] hidden translate-y-1 text-[0.58rem] font-bold uppercase tracking-[0.18em] text-cream-light opacity-0 sm:block group-hover:translate-y-0 group-hover:opacity-100"
+          aria-hidden="true"
+        >
           View &amp; customise
         </span>
       </button>
 
-      {/* Badges float over the framed photo on tablet/desktop */}
-      <div className="pointer-events-none absolute left-5 top-5 z-[4] hidden max-w-[72%] flex-wrap gap-1.5 sm:flex" aria-hidden="true">
+      {/* Badges over photo (desktop) */}
+      <div
+        className="pointer-events-none absolute left-5 top-5 z-[4] hidden max-w-[72%] flex-wrap gap-1.5 sm:flex"
+        aria-hidden="true"
+      >
         <ItemBadges item={item} />
       </div>
 
@@ -138,7 +135,7 @@ export const ItemCard = memo(function ItemCard({ item }) {
             <span className="h-[2px] w-5 shrink-0 rounded-full bg-gold/70" aria-hidden="true" />
             <span className="truncate">
               {item.variants.length > 1
-                ? getVariantLabel(item, item.variants[0]) + ' – ' + getVariantLabel(item, item.variants[item.variants.length - 1])
+                ? getVariantLabel(item, variant) + ' – ' + getVariantLabel(item, item.variants[item.variants.length - 1])
                 : 'Price'}
             </span>
           </p>
@@ -158,17 +155,11 @@ export const ItemCard = memo(function ItemCard({ item }) {
               <button
                 type="button"
                 onClick={() => openQuickView(item.id)}
-                className={`btn btn-sm min-w-[5.75rem] shrink-0 !px-3 tabular-nums transition-colors duration-300 sm:min-w-[6.25rem] sm:!px-3.5 ${
-                  inCart ? 'btn-gold' : 'btn-primary'
-                }`}
+                className={`btn btn-sm min-w-[5.75rem] shrink-0 !px-3 tabular-nums transition-colors duration-300 sm:min-w-[6.25rem] sm:!px-3.5 ${inCart ? 'btn-gold' : 'btn-primary'}`}
                 aria-label={`Choose options for ${item.name}`}
               >
-                <span key={itemQuantity} className={`inline-flex items-center gap-1.5 ${confirmClass}`}>
-                  {inCart ? (
-                    <Check size={14} aria-hidden="true" />
-                  ) : (
-                    <SlidersHorizontal size={14} className="hidden min-[380px]:block" aria-hidden="true" />
-                  )}
+                <span key={itemQuantity} className={`inline-flex items-center gap-1.5 ${confirm}`}>
+                  {inCart ? <Check size={14} aria-hidden="true" /> : <SlidersHorizontal size={14} className="hidden min-[380px]:block" aria-hidden="true" />}
                   {inCart ? `Added ${itemQuantity}` : 'Options'}
                 </span>
               </button>
@@ -176,12 +167,10 @@ export const ItemCard = memo(function ItemCard({ item }) {
               <button
                 type="button"
                 onClick={handleQuickAdd}
-                className={`btn btn-sm min-w-[5.75rem] shrink-0 !px-3 tabular-nums transition-colors duration-300 sm:min-w-[6.25rem] sm:!px-3.5 ${
-                  inCart ? 'btn-gold' : 'btn-primary'
-                }`}
+                className={`btn btn-sm min-w-[5.75rem] shrink-0 !px-3 tabular-nums transition-colors duration-300 sm:min-w-[6.25rem] sm:!px-3.5 ${inCart ? 'btn-gold' : 'btn-primary'}`}
                 aria-label={`Add ${item.name} to basket`}
               >
-                <span key={itemQuantity} className={`inline-flex items-center gap-1.5 ${confirmClass}`}>
+                <span key={itemQuantity} className={`inline-flex items-center gap-1.5 ${confirm}`}>
                   {inCart ? <Check size={15} aria-hidden="true" /> : <Plus size={15} aria-hidden="true" />}
                   {inCart ? (itemQuantity > 1 ? `Added ${itemQuantity}` : 'Added') : 'Add'}
                 </span>

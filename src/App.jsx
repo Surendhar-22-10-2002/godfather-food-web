@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { Provider } from 'react-redux';
-import { MotionConfig } from 'framer-motion';
+import { LazyMotion, domAnimation } from 'framer-motion';
 import { store } from './app/store';
 import { Layout } from './components/layout/Layout';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
@@ -22,7 +22,7 @@ export default function App() {
   return (
     <Provider store={store}>
       <BrowserRouter>
-        <MotionConfig reducedMotion="user">
+        <LazyMotion features={domAnimation} strict={false}>
           <ErrorBoundary>
             <Suspense fallback={<RouteFallback />}>
               <Routes>
@@ -41,7 +41,7 @@ export default function App() {
               </Routes>
             </Suspense>
           </ErrorBoundary>
-        </MotionConfig>
+        </LazyMotion>
       </BrowserRouter>
     </Provider>
   );

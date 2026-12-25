@@ -1,6 +1,6 @@
-import tailwindcss from '@tailwindcss/vite'
-import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -9,6 +9,11 @@ export default defineConfig({
   },
   plugins: [react(), tailwindcss()],
   build: {
+    target: 'esnext',
+    minify: 'esbuild',
+    cssCodeSplit: true,
+    reportCompressedSize: false,
+    sourcemap: false,
     rolldownOptions: {
       output: {
         codeSplitting: {
@@ -16,28 +21,40 @@ export default defineConfig({
             {
               name: 'react-vendor',
               test: /node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/,
+              priority: 10,
             },
             {
               name: 'state-vendor',
               test: /node_modules[\\/](@reduxjs|redux|react-redux|zustand|reselect|immer)[\\/]/,
-            },
-            {
-              // Axios is only imported dynamically (order submission / newsletter),
-              // so it stays out of the initial preloaded chunks.
-              name: 'axios-vendor',
-              test: /node_modules[\\/]axios[\\/]/,
+              priority: 9,
             },
             {
               name: 'motion-vendor',
               test: /node_modules[\\/](framer-motion|motion-dom|motion-utils)[\\/]/,
+              priority: 8,
+            },
+            {
+              name: 'axios-vendor',
+              test: /node_modules[\\/]axios[\\/]/,
+              priority: 7,
             },
             {
               name: 'forms-vendor',
               test: /node_modules[\\/](react-hook-form|@hookform|zod)[\\/]/,
+              priority: 6,
+            },
+            {
+              name: 'lucide-vendor',
+              test: /node_modules[\\/]lucide-react[\\/]/,
+              priority: 5,
             },
           ],
         },
       },
     },
   },
-})
+  server: {
+    port: 5174,
+    strictPort: true,
+  },
+});

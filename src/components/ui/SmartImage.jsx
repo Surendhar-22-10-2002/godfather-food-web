@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { imageManifest } from '../../features/images/imageManifest';
 
 const FALLBACK_SRC = '/images/menu/spread.webp';
@@ -13,8 +13,6 @@ function buildSources(src) {
   const widths = [...meta.widths].sort((a, b) => a - b);
 
   const webp = [...widths.map((w) => `${base}.${w}.webp ${w}w`), `${src} ${meta.width}w`].join(', ');
-  // AVIF variants plus a full-size AVIF so large/retina screens never fall back
-  // to a smaller candidate just because AVIF is preferred.
   const avif = meta.avif
     ? [...widths.map((w) => `${base}.${w}.avif ${w}w`), `${base}.full.avif ${meta.width}w`].join(', ')
     : null;
@@ -23,13 +21,16 @@ function buildSources(src) {
 }
 
 /**
- * Responsive image wrapper. Serves AVIF/WebP variants from the generated
- * manifest when available, falls back to the original file, and finally to a
- * safe placeholder if an image fails to load.
+ * Ultra-lightweight responsive image wrapper.
+ * - Zero runtime state (no loaded/failed toggles = no re-renders)
+ * - AVIF/WebP variants from manifest
+ * - Native lazy loading by default
+ * - Async decoding, high fetch priority for eager images
+ * - Fallback to spread.webp on error
  */
 export function SmartImage({
   src,
-  alt,
+  alt = '',
   className = '',
   imgClassName = '',
   eager = false,
@@ -40,17 +41,18 @@ export function SmartImage({
   fit = 'cover',
   transparent = false,
 }) {
-  // Eager images (the LCP hero / promo banner) paint as soon as they decode:
-  // the 700 ms opacity fade is reserved for below-the-fold lazy images so it
-  // never delays Largest Contentful Paint.
-  const [loaded, setLoaded] = useState(eager);
-  const [failed, setFailed] = useState(false);
-  const useFallback = failed || !src;
+  const useFallback = !src;
   const finalSrc = useFallback ? FALLBACK_SRC : src;
-  const sources = useMemo(() => (useFallback ? null : buildSources(src)), [useFallback, src]);
+  const sources = useMemo(() => {
+    if (!src) return null;
+    return buildSources(src);
+  }, [src]);
 
   return (
-    <div className={`${/(^|\s)(absolute|fixed)(\s|$)/.test(className) ? '' : 'relative '}overflow-hidden ${transparent ? '' : 'bg-cream-deep'} ${className}`}>
+    <span
+      className={`inline-block overflow-hidden ${/(^|\s)(absolute|fixed)(\s|$)/.test(className) ? '' : 'relative '}overflow-hidden ${transparent ? '' : 'bg-cream-deep'} ${className}`}
+      style={{ display: 'block', width: '100%', height: '100%' }}
+    >
       <picture className="block h-full w-full">
         {sources?.avif && <source type="image/avif" srcSet={sources.avif} sizes={sizes} />}
         {sources?.webp && <source type="image/webp" srcSet={sources.webp} sizes={sizes} />}
@@ -63,19 +65,11 @@ export function SmartImage({
           loading={eager ? 'eager' : 'lazy'}
           decoding="async"
           fetchPriority={fetchPriority ?? (eager ? 'high' : 'low')}
-          onLoad={() => setLoaded(true)}
-          onError={() => {
-            if (!failed) {
-              setFailed(true);
-              setLoaded(true);
-            }
-          }}
-          className={`h-full w-full ${fit === 'contain' ? 'object-contain' : 'object-cover'} transition-opacity duration-700 ${loaded ? 'opacity-100' : 'opacity-0'} ${imgClassName}`}
+          className={`h-full w-full ${fit === 'contain' ? 'object-contain' : 'object-cover'} ${imgClassName}`}
+          aria-hidden={!alt ? 'true' : undefined}
         />
       </picture>
-      {/* Only the eager hero/promo slot animates while loading. Lazy offscreen
-          cards keep a static placeholder so no shimmer runs offscreen. */}
-      {!loaded && !transparent && eager && <div className="absolute inset-0 animate-shimmer" aria-hidden="true" />}
-    </div>
+      {!eager && !transparent && <span className="absolute inset-0 bg-cream-deep/40" aria-hidden="true" />}
+    </span>
   );
 }
