@@ -4,6 +4,7 @@ import { Leaf, Search, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useProgressiveCount } from '../hooks/useProgressiveCount';
 import { prefersReducedMotion, useMediaQuery } from '../hooks/useMediaQuery';
+import { isEntranceSuppressed } from '../features/motion/entranceGate';
 import { CategoryArcNav } from '../components/menu/CategoryArcNav';
 import { ItemCard } from '../components/menu/ItemCard';
 import { MenuSearchBar } from '../components/menu/MenuSearchBar';
@@ -38,10 +39,10 @@ function estimateGridHeight(count, isSm, isXl) {
  * cards in small idle slices. Everything still ends up in the DOM as the
  * visitor scrolls — nothing is paginated away or hidden.
  */
-function ActiveCategoryGrid({ items }) {
+function ActiveCategoryGrid({ items, animate = false }) {
   const count = useProgressiveCount(items.length, { initial: 12, batch: 8 });
   return (
-    <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
+    <div className={`grid gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3 ${animate ? 'menu-grid-enter' : ''}`}>
       {items.slice(0, count).map((item) => (
         <ItemCard key={item.id} item={item} />
       ))}
@@ -100,16 +101,16 @@ const MenuCategorySection = memo(function MenuCategorySection({ cat, items, prio
         <p className="max-w-md text-sm leading-relaxed text-charcoal/60 sm:text-right">{cat.description}</p>
       </div>
       <div className="rule-gold mb-5" aria-hidden="true" />
-      {active ? <ActiveCategoryGrid items={items} /> : <div aria-hidden="true" />}
+      {active ? <ActiveCategoryGrid items={items} animate={!priority} /> : <div aria-hidden="true" />}
     </section>
   );
 });
 
 /** Filtered / search results grid: first slice now, the rest in idle batches. */
-function ProgressiveFilteredGrid({ items }) {
+function ProgressiveFilteredGrid({ items, animate = false }) {
   const count = useProgressiveCount(items.length, { initial: 12, batch: 8 });
   return (
-    <div className="mt-8 grid gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
+    <div className={`mt-8 grid gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3 ${animate ? 'menu-grid-enter' : ''}`}>
       {items.slice(0, count).map((item) => (
         <ItemCard key={item.id} item={item} />
       ))}
@@ -141,19 +142,23 @@ export default function MenuPage() {
   const compactSearch = useMediaQuery('(max-width: 639px)');
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const [spyCategory, setSpyCategory] = useState('all');
-  // While a click-initiated smooth scroll is running, keep the nav on the
-  // clicked stop instead of flickering through every section it passes.
-  const spyLockRef = useRef(0);
+  // A click-initiated smooth scroll passes through every section between the
+  // start and target, so pin the clicked stop until the visitor scrolls or
+  // interacts again. This keeps the category rail from flickering mid-flight.
+  const [pinnedCategory, setPinnedCategory] = useState(null);
 
   useEffect(() => {
-    const unlock = () => {
-      spyLockRef.current = 0;
+    const release = () => setPinnedCategory((current) => (current === null ? current : null));
+    const releaseOnNavKey = (event) => {
+      if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) release();
     };
-    window.addEventListener('wheel', unlock, { passive: true });
-    window.addEventListener('touchstart', unlock, { passive: true });
+    window.addEventListener('wheel', release, { passive: true });
+    window.addEventListener('touchstart', release, { passive: true });
+    window.addEventListener('keydown', releaseOnNavKey);
     return () => {
-      window.removeEventListener('wheel', unlock);
-      window.removeEventListener('touchstart', unlock);
+      window.removeEventListener('wheel', release);
+      window.removeEventListener('touchstart', release);
+      window.removeEventListener('keydown', releaseOnNavKey);
     };
   }, []);
 
@@ -215,6 +220,11 @@ export default function MenuPage() {
     let line = 164;
 
     const computeActive = () => {
+      // The last sections can never reach the spy line when the page bottoms
+      // out, so treat the end of the page as the final stop.
+      if (sections.length && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+        return ids[sections.length - 1];
+      }
       let passed = 'all';
       for (let i = 0; i < sections.length; i += 1) {
         const rect = sections[i].getBoundingClientRect();
@@ -229,9 +239,14 @@ export default function MenuPage() {
 
     const onIntersect = () => {
       if (disposed) return;
-      if (spyLockRef.current && Date.now() < spyLockRef.current) return;
-      spyLockRef.current = 0;
       setSpyCategory(computeActive());
+    };
+
+    // Keep the background scroll-spy current when a click-initiated smooth
+    // scroll settles; the pinned stop stays highlighted until the visitor
+    // scrolls by wheel / touch / keyboard or picks another category.
+    const onScrollEnd = () => {
+      if (!disposed) setSpyCategory(computeActive());
     };
 
     const setup = () => {
@@ -259,10 +274,12 @@ export default function MenuPage() {
       }, 160);
     };
     window.addEventListener('resize', onResize, { passive: true });
+    window.addEventListener('scrollend', onScrollEnd);
     return () => {
       disposed = true;
       window.clearTimeout(resizeTimer);
       window.removeEventListener('resize', onResize);
+      window.removeEventListener('scrollend', onScrollEnd);
       if (observer) observer.disconnect();
     };
   }, [isDesktop, isGrouped]);
@@ -288,7 +305,7 @@ export default function MenuPage() {
     [searchParams, setSearchParams],
   );
 
-  const activeNavId = isGrouped ? spyCategory : category;
+  const activeNavId = isGrouped ? (pinnedCategory ?? spyCategory) : category;
 
   const handleArcSelect = useCallback(
     (id) => {
@@ -296,8 +313,7 @@ export default function MenuPage() {
         setCategory(id);
         return;
       }
-      setSpyCategory(id);
-      spyLockRef.current = Date.now() + 900;
+      setPinnedCategory(id);
       const target = id === 'all' ? resultsRef.current : document.getElementById(id);
       if (target) {
         target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
@@ -316,6 +332,12 @@ export default function MenuPage() {
   };
 
   const filterKey = `${category}|${debouncedQuery.trim().toLowerCase()}|${vegOnly ? 'v' : ''}${newOnly ? 'n' : ''}|${sort}`;
+  // Fade the results grid when a filter/category swaps it after the page is on
+  // screen. The grid that arrives with the route itself stays static so it is
+  // never captured at opacity: 0 inside a View Transition snapshot.
+  const [arrivedViaViewTransition] = useState(() => isEntranceSuppressed());
+  const [initialFilterKey] = useState(filterKey);
+  const animateResults = filterKey !== initialFilterKey || !arrivedViaViewTransition;
 
   return (
     <div className="bg-cream">
@@ -501,7 +523,7 @@ export default function MenuPage() {
                 ))}
               </div>
             ) : (
-              <ProgressiveFilteredGrid key={filterKey} items={filtered} />
+              <ProgressiveFilteredGrid key={filterKey} items={filtered} animate={animateResults} />
             )}
 
             <p className="mt-10 rounded-2xl border border-forest/10 bg-cream-light/70 px-5 py-4 text-xs leading-relaxed text-charcoal/60">

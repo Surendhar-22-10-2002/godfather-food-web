@@ -48,7 +48,7 @@ export function Header() {
 
   return (
     <header
-      className={`sticky top-0 z-50 border-b backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-300 lg:pointer-events-none lg:border-b-0 lg:bg-transparent lg:py-3 lg:shadow-none lg:backdrop-blur-none ${
+      className={`site-vt-header sticky top-0 z-50 border-b backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-500 ease-lux lg:pointer-events-none lg:border-b-0 lg:bg-transparent lg:py-3 lg:shadow-none lg:backdrop-blur-none ${
         scrolled
           ? 'border-forest/12 bg-cream-light/95 shadow-[0_12px_30px_-24px_rgba(7,81,61,0.55)]'
           : 'border-forest/5 bg-cream-light/90'
@@ -63,7 +63,7 @@ export function Header() {
             className="group flex min-w-0 items-center gap-2 sm:gap-2.5 lg:justify-self-start lg:gap-3"
             aria-label="The Godfather Food — home"
           >
-            <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-gold/50 bg-forest shadow-sm transition-transform duration-300 group-hover:scale-105 min-[380px]:h-10 min-[380px]:w-10 sm:h-11 sm:w-11 lg:h-11 lg:w-11">
+            <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-gold/50 bg-forest shadow-sm transition-transform duration-500 ease-lux group-hover:scale-105 min-[380px]:h-10 min-[380px]:w-10 sm:h-11 sm:w-11 lg:h-11 lg:w-11">
               <BrandLogo sizes="(min-width: 1024px) 44px, (min-width: 640px) 44px, 40px" eager />
             </span>
             <span className="min-w-0 leading-none">
@@ -86,7 +86,7 @@ export function Header() {
                 to={link.to}
                 end={link.to === '/'}
                 className={({ isActive }) =>
-                  `link-underline whitespace-nowrap text-[0.88rem] font-semibold tracking-[-0.005em] transition-colors xl:text-[0.92rem] ${
+                  `link-underline whitespace-nowrap text-[0.88rem] font-semibold tracking-[-0.005em] transition-colors duration-300 ease-lux xl:text-[0.92rem] ${
                     isActive ? 'text-forest' : 'text-charcoal/80 hover:text-forest'
                   }`
                 }
@@ -97,7 +97,7 @@ export function Header() {
             <NavLink
               to="/account"
               className={({ isActive }) =>
-                `link-underline whitespace-nowrap text-[0.88rem] font-semibold tracking-[-0.005em] transition-colors xl:text-[0.92rem] ${
+                `link-underline whitespace-nowrap text-[0.88rem] font-semibold tracking-[-0.005em] transition-colors duration-300 ease-lux xl:text-[0.92rem] ${
                   isActive ? 'text-forest' : 'text-charcoal/80 hover:text-forest'
                 }`
               }
@@ -109,7 +109,7 @@ export function Header() {
           <div className="flex shrink-0 items-center gap-2 sm:gap-2.5 lg:justify-self-end lg:gap-2.5">
             <a
               href={site.phoneHref}
-              className="icon-hover hidden items-center gap-2 rounded-full border border-white/70 bg-white/55 px-4 py-2.5 text-xs font-bold tracking-wide text-forest shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_8px_18px_-14px_rgba(7,81,61,0.45)] transition hover:border-white hover:bg-white/85 active:scale-[0.97] xl:inline-flex"
+              className="icon-hover hidden items-center gap-2 rounded-full border border-white/70 bg-white/55 px-4 py-2.5 text-xs font-bold tracking-wide text-forest shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_8px_18px_-14px_rgba(7,81,61,0.45)] transition duration-300 ease-lux hover:border-white hover:bg-white/85 active:scale-[0.97] xl:inline-flex"
             >
               <Phone size={14} aria-hidden="true" />
               {site.phoneDisplay}

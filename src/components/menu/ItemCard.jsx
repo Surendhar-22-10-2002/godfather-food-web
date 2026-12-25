@@ -151,7 +151,7 @@ export const ItemCard = memo(function ItemCard({ item }) {
               <button
                 type="button"
                 onClick={() => openQuickView(item.id)}
-                className={`btn btn-sm min-w-[5.75rem] shrink-0 !px-3 tabular-nums transition-colors duration-300 sm:min-w-[6.25rem] sm:!px-3.5 ${inCart ? 'btn-gold' : 'btn-primary'}`}
+                className={`btn btn-sm min-w-[5.75rem] shrink-0 !px-3 tabular-nums sm:min-w-[6.25rem] sm:!px-3.5 ${inCart ? 'btn-gold' : 'btn-primary'}`}
                 aria-label={`Choose options for ${item.name}`}
               >
                 <span key={itemQuantity} className={`inline-flex items-center gap-1.5 ${confirm}`}>
@@ -163,7 +163,7 @@ export const ItemCard = memo(function ItemCard({ item }) {
               <button
                 type="button"
                 onClick={handleQuickAdd}
-                className={`btn btn-sm min-w-[5.75rem] shrink-0 !px-3 tabular-nums transition-colors duration-300 sm:min-w-[6.25rem] sm:!px-3.5 ${inCart ? 'btn-gold' : 'btn-primary'}`}
+                className={`btn btn-sm min-w-[5.75rem] shrink-0 !px-3 tabular-nums sm:min-w-[6.25rem] sm:!px-3.5 ${inCart ? 'btn-gold' : 'btn-primary'}`}
                 aria-label={`Add ${item.name} to basket`}
               >
                 <span key={itemQuantity} className={`inline-flex items-center gap-1.5 ${confirm}`}>

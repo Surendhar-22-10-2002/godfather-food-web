@@ -1,53 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronDown, ChevronRight, ChevronUp, LayoutGrid, Search, X } from 'lucide-react';
 import { LazyMotionTag } from '../ui/LazyMotionTag';
 import { LazyAnimatePresence } from '../ui/LazyAnimatePresence';
-import { ChevronDown, ChevronUp } from 'lucide-react';
 import { SmartImage } from '../ui/SmartImage';
 import { prefersReducedMotion } from '../../hooks/useMediaQuery';
 
 const EASE = [0.22, 1, 0.36, 1];
-
-// Geometry of the curved navigation path (px).
-const ROW_H = 40; // vertical distance between two category stops
-const ITEM_H = 36; // height of the pill/button
-const CURVE = 22; // horizontal bulge at the middle of the arc
-const GUTTER = 36; // right-hand lane that holds the gold path + arrow controls
-const PILL_INSET = GUTTER + CURVE; // space reserved on the right of every button
 const PREVIEW_SIZES = '(min-width: 1280px) 264px, 244px';
 
-/** Bulge to the right in the middle of the list and return to 0 at both ends. */
-function curveX(index, count) {
-  if (count <= 1) return 0;
-  return Math.sin(Math.PI * (index / (count - 1))) * CURVE;
-}
-
-/** Catmull-Rom → cubic Bézier so the gold guide line flows through every stop. */
-function smoothPath(points) {
-  if (points.length < 2) return '';
-  let d = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
-  for (let i = 0; i < points.length - 1; i += 1) {
-    const p0 = points[i - 1] || points[i];
-    const p1 = points[i];
-    const p2 = points[i + 1];
-    const p3 = points[i + 2] || p2;
-    const c1x = p1.x + (p2.x - p0.x) / 6;
-    const c1y = p1.y + (p2.y - p0.y) / 6;
-    const c2x = p2.x - (p3.x - p1.x) / 6;
-    const c2y = p2.y - (p3.y - p1.x) / 6;
-    d += ` C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
-  }
-  return d;
-}
-
 /**
- * Sculpted image preview pinned to the bottom of the curved navigation. The
- * outgoing photo fades away while the incoming category photo fades in, and the
- * caption/count swap in step with the active stop.
+ * Sculpted image preview pinned to the bottom of the rail. The outgoing photo
+ * fades away while the incoming category photo fades in, and the caption/count
+ * swap in step with the active row.
  */
 function CategoryPreview({ item, reduceMotion }) {
-  const duration = reduceMotion ? 0 : 0.42;
+  const duration = reduceMotion ? 0 : 0.55;
   return (
-    <div className="mt-3 shrink-0 px-0.5">
+    <div className="relative z-10 mt-3 shrink-0 px-0.5">
       <div className="media-frame relative h-[132px] overflow-hidden rounded-[1.35rem] border border-gold/35 bg-forest-deep shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_26px_42px_-28px_rgba(4,57,43,0.9)]">
         <LazyAnimatePresence initial={false}>
           <LazyMotionTag
@@ -85,7 +54,7 @@ function CategoryPreview({ item, reduceMotion }) {
               key={item.id}
               initial={reduceMotion ? false : { opacity: 0, y: 5 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: reduceMotion ? 0 : 0.26, ease: EASE }}
+              transition={{ duration: reduceMotion ? 0 : 0.32, ease: EASE }}
               className="truncate font-display text-[1.22rem] font-semibold leading-tight text-cream-light"
             >
               {item.name}
@@ -101,227 +70,275 @@ function CategoryPreview({ item, reduceMotion }) {
 }
 
 /**
- * Desktop category navigation: category stops sit on a gentle vertical arc with
- * a gold path flowing through them, a travelling forest/gold active marker,
- * hover-revealed previous/next controls and a live category photo preview.
+ * Desktop category navigation: a sticky directory panel with a live category
+ * filter, a scrollable list of category rows and a highlighted active stop.
  *
- * Purely presentational: MenuPage owns the active category (URL filter or
- * scroll-spy) and passes `onSelect`.
+ * Two-way sync with the menu:
+ * - Scrolling the menu updates the active category (MenuPage scroll-spy) and
+ *   this rail smoothly centres the matching row.
+ * - Clicking a row (or stepping with the arrow controls) asks MenuPage to move
+ *   the menu to that category, and the rail follows the new active row.
+ *
+ * Purely presentational: MenuPage owns the active category and passes
+ * `onSelect`.
  */
 export function CategoryArcNav({ items, activeId, onSelect }) {
   const reduceMotion = prefersReducedMotion();
-  const stageRef = useRef(null);
+  const [query, setQuery] = useState('');
   const listRef = useRef(null);
+  const rowRefs = useRef({});
   const firstScrollRef = useRef(true);
-  const [width, setWidth] = useState(0);
 
   const count = items.length;
-  const activeIndex = Math.max(
-    0,
-    items.findIndex((item) => item.id === activeId),
+  const normalizedQuery = query.trim().toLowerCase();
+
+  const visibleItems = useMemo(
+    () =>
+      normalizedQuery
+        ? items.filter((item) => item.name.toLowerCase().includes(normalizedQuery))
+        : items,
+    [items, normalizedQuery],
   );
-  const activeItem = items[activeIndex] || items[0];
-  const totalHeight = count * ROW_H + 6;
 
-  // Measure the stage once and whenever the grid column changes width.
-  useEffect(() => {
-    const el = stageRef.current;
-    if (!el) return undefined;
-    const update = () => setWidth(Math.round(el.clientWidth));
-    update();
-    if (typeof ResizeObserver === 'undefined') {
-      window.addEventListener('resize', update, { passive: true });
-      return () => window.removeEventListener('resize', update);
-    }
-    const observer = new ResizeObserver(update);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+  const stepList = visibleItems;
+  const stepIndex = stepList.findIndex((item) => item.id === activeId);
+  const canPrev = stepIndex > 0;
+  const canNext = stepIndex >= 0 && stepIndex < stepList.length - 1;
+  const activeIndex = items.findIndex((item) => item.id === activeId);
+  const activeItem = items[Math.max(0, activeIndex)] || items[0];
 
-  // Keep the active stop centred inside the arc viewport.
+  // Keep the active row centred in the rail: fires both when the visitor
+  // scrolls the menu (scroll-spy) and when a row / arrow control is used.
   useEffect(() => {
     const list = listRef.current;
     if (!list) return;
-    const centered = activeIndex * ROW_H + ROW_H / 2 - list.clientHeight / 2;
-    const top = Math.max(0, Math.min(list.scrollHeight - list.clientHeight, centered));
-    const smooth = !firstScrollRef.current && !reduceMotion;
-    firstScrollRef.current = false;
-    if (typeof list.scrollTo === 'function') {
-      list.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
-    } else {
-      list.scrollTop = top;
+    const row = rowRefs.current[activeId];
+    if (!row) {
+      if (!firstScrollRef.current) {
+        if (typeof list.scrollTo === 'function') {
+          list.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+        } else {
+          list.scrollTop = 0;
+        }
+      }
+      return;
     }
-  }, [activeIndex, reduceMotion]);
+    const listRect = list.getBoundingClientRect();
+    const rowRect = row.getBoundingClientRect();
+    const rowTop = rowRect.top - listRect.top + list.scrollTop;
+    const maxTop = Math.max(0, list.scrollHeight - list.clientHeight);
+    const target = Math.max(0, Math.min(maxTop, rowTop - (list.clientHeight - rowRect.height) / 2));
+    const instant = firstScrollRef.current;
+    firstScrollRef.current = false;
+    if (Math.abs(list.scrollTop - target) < 1) return;
+    if (typeof list.scrollTo === 'function') {
+      list.scrollTo({ top: target, behavior: instant || reduceMotion ? 'auto' : 'smooth' });
+    } else {
+      list.scrollTop = target;
+    }
+  }, [activeId, normalizedQuery, reduceMotion]);
 
-  const guide = useMemo(() => {
-    if (!width) return { d: '', points: [] };
-    const points = items.map((_, index) => ({
-      x: curveX(index, count) + width - 20 - CURVE,
-      y: index * ROW_H + ROW_H / 2,
-    }));
-    return { d: smoothPath(points), points };
-  }, [items, count, width]);
-
-  const pillWidth = width > 0 ? width - PILL_INSET : 0;
-  const offsetY = (ROW_H - ITEM_H) / 2;
-  const transition = { duration: reduceMotion ? 0 : 0.46, ease: EASE };
-
-  const goTo = (index) => {
-    const next = items[index];
+  const goToStep = (direction) => {
+    if (stepIndex < 0) return;
+    const next = stepList[stepIndex + direction];
     if (next && next.id !== activeId) onSelect(next.id);
   };
 
+  const arrowClass =
+    'arc-control flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gold/40 bg-white/70 text-forest shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_6px_12px_-8px_rgba(7,81,61,0.5)]';
+
   return (
-    <div className="arc-group glass-light relative sticky top-[calc(var(--header-height)+1.25rem)] flex h-[min(760px,calc(100svh-var(--header-height)-2.5rem))] flex-col overflow-hidden rounded-[1.9rem] p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_30px_60px_-40px_rgba(7,81,61,0.55)] xl:p-4">
+    <div className="arc-group glass-light relative sticky top-[calc(var(--header-height)+1.25rem)] flex h-[min(760px,calc(100svh-var(--header-height)-2.5rem))] min-h-[420px] flex-col overflow-hidden rounded-[1.9rem] p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_30px_60px_-40px_rgba(7,81,61,0.55)] xl:p-4">
       <div
         className="pointer-events-none absolute -right-16 -top-20 h-48 w-48 rounded-full bg-[radial-gradient(circle,rgba(200,166,107,0.24),transparent_68%)]"
         aria-hidden="true"
       />
 
-      {/* Panel heading */}
-      <div className="relative z-10 flex shrink-0 items-center justify-between gap-2 px-1.5 pb-2.5 pt-1">
+      {/* Panel heading + show-all shortcut */}
+      <div className="relative z-10 flex shrink-0 items-center justify-between gap-2 px-1.5 pb-3 pt-1">
         <div>
-          <p className="text-[0.62rem] font-bold uppercase tracking-[0.2em] text-gold-deep">Browse categories</p>
-          <p className="mt-0.5 font-display text-[1.35rem] font-semibold leading-none text-forest">Find your dish</p>
+          <p className="text-[0.6rem] font-bold uppercase tracking-[0.2em] text-gold-deep">Browse the menu</p>
+          <p className="mt-1 flex items-baseline gap-2 font-display text-[1.5rem] font-semibold leading-none text-forest">
+            Categories
+            <span className="rounded-full bg-forest/[0.07] px-2 py-0.5 font-sans text-[0.62rem] font-extrabold tabular-nums text-forest/60">
+              {count}
+            </span>
+          </p>
         </div>
-        <span className="shrink-0 rounded-full border border-gold/40 bg-gold/10 px-2.5 py-1 text-[0.6rem] font-extrabold uppercase tracking-[0.12em] text-gold-deep">
-          {count} stops
-        </span>
+        <button
+          type="button"
+          onClick={() => onSelect('all')}
+          aria-label="Show all dishes"
+          title="Show all dishes"
+          className="arc-all flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-forest/15 bg-white/70 text-forest shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_6px_12px_-8px_rgba(7,81,61,0.5)]"
+        >
+          <LayoutGrid size={15} aria-hidden="true" />
+        </button>
       </div>
 
-      {/* Curved category path */}
-      <div ref={stageRef} className="arc-stage relative z-10 min-h-0 flex-1">
+      {/* Category filter */}
+      <label className="relative z-10 mt-0.5 block shrink-0 px-0.5">
+        <span className="sr-only">Filter categories</span>
+        <Search
+          size={14}
+          className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-forest/45"
+          aria-hidden="true"
+        />
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Filter categories..."
+          className="arc-filter w-full rounded-[0.95rem] border border-forest/12 bg-white/60 py-2.5 pl-9 pr-9 text-[0.8rem] font-semibold text-forest placeholder:font-medium placeholder:text-charcoal/40"
+        />
+        {query ? (
+          <button
+            type="button"
+            onClick={() => setQuery('')}
+            aria-label="Clear category filter"
+            className="arc-clear absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-forest/55"
+          >
+            <X size={13} aria-hidden="true" />
+          </button>
+        ) : null}
+      </label>
+
+      {/* Scrollable category rows */}
+      <div className="relative z-10 mt-3 min-h-0 flex-1">
         <nav aria-label="Menu categories" className="h-full">
-          <div ref={listRef} className="arc-scroll h-full overflow-y-auto overscroll-contain">
-            <div className="relative" style={{ height: totalHeight }}>
-              {/* Gold guide path drawn through the curve */}
-              {width > 0 && guide.d ? (
-                <svg
-                  aria-hidden="true"
-                  className="pointer-events-none absolute left-0 top-0 z-0 overflow-visible"
-                  width={width}
-                  height={totalHeight}
-                  viewBox={`0 0 ${width} ${totalHeight}`}
+          <div ref={listRef} className="arc-scroll h-full overflow-y-auto overscroll-contain pr-1">
+            {visibleItems.length ? (
+              <ul className="flex flex-col gap-1 py-0.5">
+                {visibleItems.map((item, index) => {
+                  const active = item.id === activeId;
+                  return (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        ref={(el) => {
+                          if (el) rowRefs.current[item.id] = el;
+                          else delete rowRefs.current[item.id];
+                        }}
+                        onClick={() => onSelect(item.id)}
+                        aria-pressed={active}
+                        aria-label={`${item.name} — ${item.count} ${item.count === 1 ? 'dish' : 'dishes'}`}
+                        className="arc-row"
+                      >
+                        <span
+                          className={`arc-row-icon flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[0.82rem] border ${
+                            active
+                              ? 'border-gold/70 bg-gradient-to-br from-forest-soft via-forest to-forest-deep text-gold-light shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_8px_16px_-10px_rgba(4,57,43,0.85)]'
+                              : 'border-white/85 bg-cream-light text-forest/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_5px_10px_-8px_rgba(7,81,61,0.45)]'
+                          }`}
+                        >
+                          {item.id === 'all' ? (
+                            <LayoutGrid size={17} strokeWidth={1.9} aria-hidden="true" />
+                          ) : (
+                            <SmartImage
+                              src={item.image}
+                              alt=""
+                              className="h-full w-full p-1"
+                              imgClassName="drop-shadow-[0_2px_3px_rgba(4,57,43,0.28)]"
+                              sizes="56px"
+                              fit="contain"
+                              transparent
+                              eager={index < 8}
+                              fetchPriority="low"
+                            />
+                          )}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span
+                            className={`arc-row-name block truncate text-[0.84rem] font-bold leading-tight ${
+                              active ? 'text-forest' : 'text-charcoal/78'
+                            }`}
+                          >
+                            {item.name}
+                          </span>
+                          <span
+                            className={`arc-row-count mt-0.5 block text-[0.62rem] font-bold uppercase tracking-[0.13em] ${
+                              active ? 'text-gold-deep' : 'text-charcoal/42'
+                            }`}
+                          >
+                            {item.count} {item.count === 1 ? 'dish' : 'dishes'}
+                          </span>
+                        </span>
+                        {active ? (
+                          <span
+                            className="arc-row-dot flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-gold/60 bg-forest shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]"
+                            aria-hidden="true"
+                          >
+                            <span className="h-1.5 w-1.5 rounded-full bg-gold-light" />
+                          </span>
+                        ) : (
+                          <ChevronRight size={14} className="arc-row-chevron shrink-0 text-forest/45" aria-hidden="true" />
+                        )}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <div className="flex h-full flex-col items-center justify-center px-4 py-8 text-center">
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-forest/[0.06] text-forest/60">
+                  <Search size={17} aria-hidden="true" />
+                </span>
+                <p className="mt-3 font-display text-[1.15rem] font-semibold leading-none text-forest">No categories found</p>
+                <p className="mt-1.5 text-xs leading-relaxed text-charcoal/55">Try a shorter word or clear the filter.</p>
+                <button
+                  type="button"
+                  onClick={() => setQuery('')}
+                  className="arc-clear mt-3 rounded-full border border-forest/15 bg-white/75 px-3.5 py-1.5 text-[0.68rem] font-bold uppercase tracking-wider text-forest"
                 >
-                  <defs>
-                    <linearGradient id="arc-nav-gold" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#e2c999" stopOpacity="0.35" />
-                      <stop offset="50%" stopColor="#c8a66b" stopOpacity="0.95" />
-                      <stop offset="100%" stopColor="#a8864b" stopOpacity="0.4" />
-                    </linearGradient>
-                  </defs>
-                  <path d={guide.d} fill="none" stroke="#c8a66b" strokeOpacity="0.18" strokeWidth="7" strokeLinecap="round" />
-                  <path
-                    d={guide.d}
-                    fill="none"
-                    stroke="url(#arc-nav-gold)"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                  />
-                  {guide.points.map((point, index) => (
-                    <circle
-                      key={items[index].id}
-                      cx={point.x}
-                      cy={point.y}
-                      r={index === activeIndex ? 2.6 : 2}
-                      fill={index === activeIndex ? '#e2c999' : '#c8a66b'}
-                      fillOpacity={index === activeIndex ? 1 : 0.7}
-                    />
-                  ))}
-                </svg>
-              ) : null}
-
-              {/* Travelling active marker */}
-              {pillWidth > 0 && (
-                <LazyMotionTag
-                  as="div"
-                  aria-hidden="true"
-                  className="pointer-events-none absolute left-0 top-0 z-[1] rounded-full border border-gold/45 bg-gradient-to-b from-forest-soft via-forest to-forest-deep shadow-[inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-1px_0_rgba(0,0,0,0.22),0_16px_26px_-14px_rgba(7,81,61,0.9)]"
-                  style={{ width: pillWidth, height: ITEM_H }}
-                  initial={false}
-                  animate={{
-                    x: curveX(activeIndex, count),
-                    y: activeIndex * ROW_H + offsetY,
-                    opacity: 1,
-                    scale: 1,
-                  }}
-                  transition={transition}
-                >
-                  <span className="absolute right-[-21px] top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-gold-light shadow-[0_0_0_3px_rgba(200,166,107,0.25),0_0_14px_3px_rgba(226,201,153,0.75)]" />
-                </LazyMotionTag>
-              )}
-
-              {/* Category stops */}
-              {items.map((item, index) => {
-                const active = index === activeIndex;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => onSelect(item.id)}
-                    aria-pressed={active}
-                    className={`group/stop absolute left-0 top-0 z-10 flex items-center justify-between gap-2 rounded-full pl-3.5 pr-2.5 text-left text-[0.78rem] font-semibold transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-1 xl:text-[0.82rem] ${
-                      active
-                        ? 'text-cream-light'
-                        : 'text-forest/75 hover:bg-white/70 hover:text-forest'
-                    }`}
-                    style={{
-                      width: `calc(100% - ${PILL_INSET}px)`,
-                      height: ITEM_H,
-                      transform: `translate3d(${curveX(index, count)}px, ${index * ROW_H + offsetY}px, 0)`,
-                    }}
-                  >
-                    <span className="min-w-0 truncate">{item.name}</span>
-                    <span
-                      className={`shrink-0 rounded-full px-1.5 py-0.5 text-[0.62rem] font-extrabold tabular-nums transition-colors duration-300 ${
-                        active
-                          ? 'bg-white/10 text-gold-light'
-                          : 'bg-forest/[0.05] text-charcoal/45 group-hover/stop:bg-gold/15 group-hover/stop:text-forest/75'
-                      }`}
-                    >
-                      {item.count}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+                  Clear filter
+                </button>
+              </div>
+            )}
           </div>
         </nav>
 
-        {/* Soft fade masks so stops dissolve behind the heading and preview */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-5 bg-gradient-to-b from-[#faf5ea] to-transparent" aria-hidden="true" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-5 bg-gradient-to-t from-[#faf5ea] to-transparent" aria-hidden="true" />
-
-        {/* Hover-revealed previous / next controls */}
-        <div className="pointer-events-none absolute inset-y-1 right-0 z-30 flex w-9 flex-col items-center justify-between">
-          <button
-            type="button"
-            className="arc-control flex h-8 w-8 items-center justify-center rounded-full border border-gold/50 bg-cream-light/95 text-forest shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_10px_18px_-12px_rgba(7,81,61,0.7)] backdrop-blur-md hover:border-gold hover:bg-white hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_14px_22px_-12px_rgba(7,81,61,0.75)]"
-            onClick={() => goTo(activeIndex - 1)}
-            disabled={activeIndex <= 0}
-            aria-label="Previous category"
-          >
-            <ChevronUp size={17} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className="arc-control flex h-8 w-8 items-center justify-center rounded-full border border-gold/50 bg-cream-light/95 text-forest shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_10px_18px_-12px_rgba(7,81,61,0.7)] backdrop-blur-md hover:border-gold hover:bg-white hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_14px_22px_-12px_rgba(7,81,61,0.75)]"
-            onClick={() => goTo(activeIndex + 1)}
-            disabled={activeIndex >= count - 1}
-            aria-label="Next category"
-          >
-            <ChevronDown size={17} aria-hidden="true" />
-          </button>
-        </div>
+        {/* Soft fade masks so rows dissolve at the rail edges */}
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 z-20 h-4 bg-gradient-to-b from-[#faf5ea] to-transparent"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-4 bg-gradient-to-t from-[#faf5ea] to-transparent"
+          aria-hidden="true"
+        />
       </div>
 
-      {/* Live category photo preview */}
+      {/* Live category photo preview pinned to the bottom of the rail */}
       <CategoryPreview item={activeItem} reduceMotion={reduceMotion} />
 
-      <p className="relative z-10 mt-2.5 shrink-0 border-t border-forest/10 px-1.5 pt-2.5 text-[0.66rem] leading-relaxed text-charcoal/50">
-        Dishes marked <strong className="font-bold text-forest">V</strong> are vegetarian, as printed on the menu. Please tell us
-        about any allergies.
-      </p>
+      {/* Previous / next category controls */}
+      <div className="relative z-10 mt-3 flex shrink-0 items-center justify-between gap-2 border-t border-forest/10 px-1.5 pt-3">
+        <button
+          type="button"
+          className={arrowClass}
+          onClick={() => goToStep(-1)}
+          disabled={!canPrev}
+          aria-label="Previous category"
+        >
+          <ChevronUp size={15} aria-hidden="true" />
+        </button>
+        <p className="min-w-0 flex-1 truncate text-center text-[0.62rem] font-bold uppercase tracking-[0.16em] text-forest/55">
+          {stepIndex >= 0
+            ? `${stepIndex + 1} / ${stepList.length} · ${stepList[stepIndex].name}`
+            : visibleItems.length
+              ? 'Select a category'
+              : 'No matches'}
+        </p>
+        <button
+          type="button"
+          className={arrowClass}
+          onClick={() => goToStep(1)}
+          disabled={!canNext}
+          aria-label="Next category"
+        >
+          <ChevronDown size={15} aria-hidden="true" />
+        </button>
+      </div>
     </div>
   );
 }

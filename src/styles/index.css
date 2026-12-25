@@ -242,12 +242,12 @@
     -webkit-user-select: none;
     user-select: none;
     transition:
-      transform 0.24s var(--ease-lux),
-      background-color 0.25s ease,
-      color 0.25s ease,
-      border-color 0.25s ease,
-      box-shadow 0.3s var(--ease-lux),
-      filter 0.25s ease;
+      transform 0.32s var(--ease-lux),
+      background-color 0.32s ease,
+      color 0.32s ease,
+      border-color 0.32s ease,
+      box-shadow 0.42s var(--ease-lux),
+      filter 0.32s ease;
   }
 
   /* Shared light sweep: a soft gloss band glides across the button face on hover. */
@@ -262,7 +262,7 @@
     pointer-events: none;
     background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, 0.38) 50%, transparent 100%);
     transform: translateX(-170%) skewX(-18deg);
-    transition: transform 0.72s var(--ease-lux);
+    transition: transform 0.85s var(--ease-lux);
   }
 
   @media (hover: hover) {
@@ -278,7 +278,7 @@
   /* Pressed state: the button sinks into its own shadow for tactile feedback. */
   .btn:active:not(:disabled) {
     transform: translateY(1px) scale(0.97);
-    transition-duration: 0.1s;
+    transition-duration: 0.14s;
   }
 
   .btn:disabled {
@@ -418,16 +418,16 @@
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 10px -8px rgba(37, 37, 31, 0.35);
     touch-action: manipulation;
     transition:
-      background-color 0.2s ease,
-      color 0.2s ease,
-      border-color 0.2s ease,
-      box-shadow 0.25s ease,
-      transform 0.2s var(--ease-lux);
+      background-color 0.3s ease,
+      color 0.3s ease,
+      border-color 0.3s ease,
+      box-shadow 0.36s var(--ease-lux),
+      transform 0.3s var(--ease-lux);
   }
 
   .icon-btn:active {
     transform: scale(0.95);
-    transition-duration: 0.12s;
+    transition-duration: 0.16s;
   }
 
   @media (hover: hover) {
@@ -515,9 +515,9 @@
     line-height: 1.35;
     color: var(--color-charcoal);
     transition:
-      border-color 0.2s ease,
-      box-shadow 0.2s ease,
-      background-color 0.2s ease;
+      border-color 0.3s var(--ease-lux),
+      box-shadow 0.34s var(--ease-lux),
+      background-color 0.3s ease;
   }
 
   @media (min-width: 640px) {
@@ -571,7 +571,7 @@
       rgba(232, 220, 196, 0.65) 75%
     );
     background-size: 480px 100%;
-    animation: shimmer 1.5s linear infinite;
+    animation: skeleton-pulse 1.7s ease-in-out infinite;
   }
 
   .surface-forest {
@@ -609,7 +609,7 @@
     background: var(--color-gold);
     transform: scaleX(0);
     transform-origin: right center;
-    transition: transform 0.36s var(--ease-lux);
+    transition: transform 0.5s var(--ease-lux);
   }
 
   .link-underline[aria-current='page']::after {
@@ -685,7 +685,7 @@
     position: relative;
     transform: perspective(var(--tilt-perspective, 1100px)) rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg));
     transform-style: preserve-3d;
-    transition: transform 0.6s var(--ease-lux);
+    transition: transform 0.68s var(--ease-lux);
     will-change: transform;
   }
 
@@ -706,7 +706,7 @@
       rgba(255, 255, 255, 0) 62%
     );
     mix-blend-mode: soft-light;
-    transition: opacity 0.4s ease;
+    transition: opacity 0.48s var(--ease-lux);
   }
 
   .depth-1 {
@@ -930,18 +930,18 @@
       linear-gradient(180deg, #fffdf8 0%, var(--color-cream-light) 55%, #f7f0e2 100%);
     box-shadow: var(--shadow-card-rest);
     transition:
-      transform 0.36s var(--ease-lux),
-      border-color 0.3s ease,
-      box-shadow 0.36s var(--ease-lux);
+      transform 0.48s var(--ease-lux),
+      border-color 0.4s ease,
+      box-shadow 0.48s var(--ease-lux);
   }
 
   /* Category / offer tiles and info surfaces share this restrained lift. */
   .card-lift {
     transition:
-      transform 0.36s var(--ease-lux),
-      border-color 0.3s ease,
-      box-shadow 0.36s var(--ease-lux),
-      background-color 0.3s ease;
+      transform 0.48s var(--ease-lux),
+      border-color 0.4s ease,
+      box-shadow 0.48s var(--ease-lux),
+      background-color 0.4s ease;
   }
 
   /* Minimal information cards — quiet depth, gold hairline on hover. */
@@ -965,7 +965,7 @@
     border-radius: 999px;
     background: linear-gradient(90deg, transparent, rgba(200, 166, 107, 0.75), transparent);
     opacity: 0.55;
-    transition: opacity 0.35s ease;
+    transition: opacity 0.45s ease;
     pointer-events: none;
   }
 
@@ -973,10 +973,10 @@
     /* `translate` (not `transform`) so the hover lift composes with Framer Motion's
        inline transform on staggered cards, which would otherwise override it. */
     transition:
-      translate 0.36s var(--ease-lux),
-      transform 0.36s var(--ease-lux),
-      border-color 0.3s ease,
-      box-shadow 0.36s var(--ease-lux);
+      translate 0.48s var(--ease-lux),
+      transform 0.48s var(--ease-lux),
+      border-color 0.4s ease,
+      box-shadow 0.48s var(--ease-lux);
   }
 
   /* Complimentary-voucher / reward ticket with a gold crown. */
@@ -991,10 +991,10 @@
       linear-gradient(165deg, #fffdf8 0%, var(--color-cream) 70%, #efe2c9 100%);
     box-shadow: var(--shadow-gold);
     transition:
-      translate 0.36s var(--ease-lux),
-      transform 0.36s var(--ease-lux),
-      border-color 0.3s ease,
-      box-shadow 0.36s var(--ease-lux);
+      translate 0.48s var(--ease-lux),
+      transform 0.48s var(--ease-lux),
+      border-color 0.4s ease,
+      box-shadow 0.48s var(--ease-lux);
   }
 
   .voucher-card::before {
@@ -1034,10 +1034,10 @@
     padding: 0.85rem 0.95rem;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 14px 28px -24px rgba(7, 81, 61, 0.5);
     transition:
-      translate 0.36s var(--ease-lux),
-      transform 0.36s var(--ease-lux),
-      border-color 0.3s ease,
-      box-shadow 0.36s var(--ease-lux);
+      translate 0.48s var(--ease-lux),
+      transform 0.48s var(--ease-lux),
+      border-color 0.4s ease,
+      box-shadow 0.48s var(--ease-lux);
   }
 
   /* Media frame: clips the photo inside cards and adds a subtle inner rim. */
@@ -1089,9 +1089,11 @@
   }
 
   /* ------------------------------------------------------------------
-     Cinematic curved category navigation (desktop menu)
-     Arrows stay hidden until the panel is hovered / focused, always show on
-     touch devices, and dim at the first / last stop.
+     Category directory panel (desktop menu)
+     The sticky rail lists every category as a thumbnail row with a live
+     filter. The active row gets a forest/gold highlight and left accent
+     bar, its icon lifts slightly, and the list auto-centres the active row
+     as the menu scrolls or the prev/next arrows step through categories.
      ------------------------------------------------------------------ */
   .arc-scroll {
     scrollbar-width: none;
@@ -1104,51 +1106,170 @@
     display: none;
   }
 
-  .arc-control {
-    opacity: 0;
-    transform: translate3d(8px, 0, 0);
-    pointer-events: none;
+  .arc-control,
+  .arc-all {
     transition:
-      opacity 0.32s var(--ease-lux),
-      transform 0.32s var(--ease-lux),
-      background-color 0.25s ease,
-      border-color 0.25s ease,
-      box-shadow 0.3s var(--ease-lux);
+      opacity 0.3s var(--ease-lux),
+      transform 0.3s var(--ease-lux),
+      background-color 0.3s ease,
+      border-color 0.3s ease,
+      box-shadow 0.38s var(--ease-lux);
   }
 
-  .arc-group:focus-within .arc-control {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-    pointer-events: auto;
-  }
-
-  @media (hover: hover) {
-    .arc-group:hover .arc-control {
-      opacity: 1;
-      transform: translate3d(0, 0, 0);
-      pointer-events: auto;
-    }
-  }
-
-  @media (hover: none) {
-    .arc-control {
-      opacity: 1;
-      transform: none;
-      pointer-events: auto;
-    }
-  }
-
-  .arc-control:active:not(:disabled) {
+  .arc-control:active:not(:disabled),
+  .arc-all:active {
     transform: scale(0.94);
   }
 
-  .arc-control:disabled,
-  .arc-group:hover .arc-control:disabled,
-  .arc-group:focus-within .arc-control:disabled {
-    opacity: 0.3;
-    transform: none;
-    pointer-events: none;
+  .arc-control:disabled {
+    opacity: 0.32;
     cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  .arc-filter {
+    transition:
+      border-color 0.3s var(--ease-lux),
+      box-shadow 0.34s var(--ease-lux),
+      background-color 0.3s ease;
+  }
+
+  .arc-filter::-webkit-search-cancel-button,
+  .arc-filter::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .arc-filter:focus {
+    outline: none;
+    border-color: var(--color-gold);
+    background-color: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 0 0 4px rgba(200, 166, 107, 0.2);
+  }
+
+  .arc-clear {
+    transition:
+      background-color 0.28s ease,
+      color 0.28s ease,
+      border-color 0.28s ease,
+      transform 0.28s var(--ease-lux);
+  }
+
+  .arc-clear:active {
+    transform: scale(0.94);
+  }
+
+  .arc-row {
+    position: relative;
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 0.7rem;
+    border-radius: 1rem;
+    border: 1px solid transparent;
+    padding: 0.42rem 0.6rem 0.42rem 0.68rem;
+    text-align: left;
+    transition:
+      background-color 0.4s var(--ease-lux),
+      border-color 0.4s var(--ease-lux),
+      box-shadow 0.45s var(--ease-lux),
+      transform 0.3s var(--ease-lux);
+  }
+
+  .arc-row::before {
+    content: '';
+    position: absolute;
+    left: -1px;
+    top: 50%;
+    width: 3px;
+    height: 1.65rem;
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--color-gold-light), var(--color-gold));
+    opacity: 0;
+    transform: translateY(-50%) scaleY(0.35);
+    transition:
+      transform 0.48s var(--ease-lux),
+      opacity 0.35s ease;
+  }
+
+  .arc-row[aria-pressed='true'] {
+    border-color: rgba(7, 81, 61, 0.2);
+    background:
+      linear-gradient(100deg, rgba(7, 81, 61, 0.12) 0%, rgba(200, 166, 107, 0.16) 58%, rgba(255, 255, 255, 0.55) 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.82),
+      0 16px 28px -24px rgba(7, 81, 61, 0.6);
+  }
+
+  .arc-row[aria-pressed='true']::before {
+    opacity: 1;
+    transform: translateY(-50%) scaleY(1);
+  }
+
+  .arc-row:active {
+    transform: scale(0.985);
+  }
+
+  .arc-row-icon {
+    transition:
+      transform 0.45s var(--ease-lux),
+      box-shadow 0.45s var(--ease-lux),
+      border-color 0.35s ease,
+      background-color 0.35s ease;
+  }
+
+  .arc-row[aria-pressed='true'] .arc-row-icon {
+    transform: scale(1.04);
+  }
+
+  .arc-row-name,
+  .arc-row-count {
+    transition: color 0.28s var(--ease-lux);
+  }
+
+  .arc-row-dot {
+    transition:
+      opacity 0.3s ease,
+      transform 0.42s var(--ease-lux);
+  }
+
+  .arc-row-chevron {
+    opacity: 0;
+    transform: translateX(-4px);
+    transition:
+      opacity 0.3s ease,
+      transform 0.42s var(--ease-lux);
+  }
+
+  @media (hover: hover) {
+    .arc-control:not(:disabled):hover,
+    .arc-all:hover {
+      border-color: var(--color-gold);
+      background-color: #fff;
+    }
+
+    .arc-clear:hover {
+      background-color: rgba(7, 81, 61, 0.08);
+      color: var(--color-forest);
+    }
+
+    .arc-row:not([aria-pressed='true']):hover {
+      border-color: rgba(200, 166, 107, 0.35);
+      background-color: rgba(255, 255, 255, 0.58);
+    }
+
+    .arc-row:not([aria-pressed='true']):hover .arc-row-icon {
+      transform: scale(1.05);
+    }
+
+    .arc-row:not([aria-pressed='true']):hover .arc-row-name {
+      color: var(--color-forest);
+    }
+
+    .arc-row:not([aria-pressed='true']):hover .arc-row-chevron {
+      opacity: 0.75;
+      transform: translateX(0);
+    }
   }
 
   @media (hover: hover) {
@@ -1192,6 +1313,6 @@
   .dish-card:active,
   .card-lift:active {
     transform: translateY(-1px) scale(0.99);
-    transition-duration: 0.14s;
+    transition-duration: 0.16s;
   }
 }

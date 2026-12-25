@@ -40,7 +40,7 @@ export function Modal({ open, onClose, title, eyebrow, children, footer, size = 
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.22 }}
+          transition={{ duration: 0.3 }}
         >
           <div className="modal-backdrop absolute inset-0" onClick={onClose} aria-hidden="true" />
           <LazyMotionTag
@@ -53,7 +53,7 @@ export function Modal({ open, onClose, title, eyebrow, children, footer, size = 
             initial={isDesktop ? { opacity: 0, y: 18, scale: 0.97 } : { y: '100%' }}
             animate={isDesktop ? { opacity: 1, y: 0, scale: 1 } : { y: 0 }}
             exit={isDesktop ? { opacity: 0, y: 12, scale: 0.98 } : { y: '100%' }}
-            transition={{ duration: isDesktop ? 0.28 : 0.38, ease: EASE }}
+            transition={{ duration: isDesktop ? 0.38 : 0.5, ease: EASE }}
             className={`relative z-10 flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[1.6rem] border border-white/70 bg-cream-light shadow-[0_-24px_70px_-20px_rgba(0,0,0,0.7)] sm:max-h-[90svh] sm:rounded-[1.8rem] sm:shadow-[0_50px_100px_-30px_rgba(0,0,0,0.75)] ${sizes[size] || sizes.md}`}
           >
             <div className="relative shrink-0 overflow-hidden border-b border-forest/10 bg-gradient-to-b from-cream/70 to-cream-light px-5 pb-3.5 pt-2.5 sm:px-7 sm:pb-5 sm:pt-5">

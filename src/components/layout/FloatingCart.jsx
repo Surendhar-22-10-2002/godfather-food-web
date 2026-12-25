@@ -27,7 +27,7 @@ export function FloatingCart() {
       type="button"
       onClick={openCart}
       data-cart-target="cart"
-      className="icon-hover fixed bottom-6 right-6 z-[58] hidden items-center gap-2.5 rounded-full border border-gold/55 bg-gradient-to-br from-forest-soft to-forest-deep py-2.5 pl-4 pr-3 text-sm font-bold tracking-[-0.01em] text-cream-light shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_22px_44px_-18px_rgba(4,57,43,0.85)] transition hover:border-gold-light/70 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_26px_50px_-18px_rgba(4,57,43,0.95)] active:scale-[0.97] lg:inline-flex"
+      className="site-vt-cart icon-hover fixed bottom-6 right-6 z-[58] hidden items-center gap-2.5 rounded-full border border-gold/55 bg-gradient-to-br from-forest-soft to-forest-deep py-2.5 pl-4 pr-3 text-sm font-bold tracking-[-0.01em] text-cream-light shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_22px_44px_-18px_rgba(4,57,43,0.85)] transition duration-300 ease-lux hover:border-gold-light/70 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_26px_50px_-18px_rgba(4,57,43,0.95)] active:scale-[0.97] lg:inline-flex"
       aria-label={cartLabel}
     >
       <span

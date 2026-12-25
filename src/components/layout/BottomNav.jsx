@@ -49,8 +49,8 @@ export function BottomNav() {
           initial={{ y: '160%', opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: '160%', opacity: 0 }}
-          transition={{ duration: 0.34, ease: EASE }}
-          className="liquid-glass fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+var(--bottom-nav-gap))] z-[60] mx-auto h-[var(--bottom-nav-height)] w-[calc(100%-1.5rem)] max-w-[27rem] rounded-full p-1.5 lg:hidden"
+          transition={{ duration: 0.48, ease: EASE }}
+          className="site-vt-dock liquid-glass fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+var(--bottom-nav-gap))] z-[60] mx-auto h-[var(--bottom-nav-height)] w-[calc(100%-1.5rem)] max-w-[27rem] rounded-full p-1.5 lg:hidden"
         >
           <ul className="grid h-full grid-cols-5 items-center">
             {tabs.map((tab) => {
@@ -62,7 +62,7 @@ export function BottomNav() {
                     to={tab.to}
                     aria-current={active ? 'page' : undefined}
                     data-cart-target={tab.showBadge ? 'cart' : undefined}
-                    className="icon-hover group relative flex h-full flex-col items-center justify-center gap-1 rounded-full text-[0.64rem] font-semibold tracking-[-0.005em] transition-colors duration-200 active:bg-forest/5"
+                    className="icon-hover group relative flex h-full flex-col items-center justify-center gap-1 rounded-full text-[0.64rem] font-semibold tracking-[-0.005em] transition-colors duration-300 ease-lux active:bg-forest/5"
                   >
                     <span
                       data-cart-icon={tab.showBadge ? true : undefined}
@@ -73,14 +73,14 @@ export function BottomNav() {
                           as="span"
                           layoutId="bottom-nav-active"
                           className="absolute inset-0 rounded-full bg-forest shadow-[0_10px_18px_-10px_rgba(7,81,61,0.9)]"
-                          transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                          transition={{ type: 'spring', stiffness: 320, damping: 32, mass: 0.9 }}
                           aria-hidden="true"
                         />
                       )}
                       <Icon
                         size={18}
                         strokeWidth={active ? 2.3 : 2}
-                        className={`relative z-10 transition duration-200 group-active:scale-90 ${
+                        className={`relative z-10 transition duration-300 ease-lux group-active:scale-90 ${
                           active ? 'text-gold-light' : 'text-charcoal/55 group-hover:text-forest'
                         }`}
                         aria-hidden="true"
@@ -91,7 +91,7 @@ export function BottomNav() {
                           key={cartCount}
                           initial={{ scale: 0.6, opacity: 0.6 }}
                           animate={{ scale: 1, opacity: 1 }}
-                          transition={{ duration: 0.2, ease: EASE }}
+                          transition={{ duration: 0.28, ease: EASE }}
                           className="absolute -right-0.5 -top-1 z-20 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-gold px-1 text-[0.6rem] font-extrabold leading-none text-charcoal shadow-[0_4px_10px_-4px_rgba(168,134,75,0.8)] ring-2 ring-white/90"
                           aria-hidden="true"
                         >
@@ -100,7 +100,7 @@ export function BottomNav() {
                       )}
                     </span>
                     <span
-                      className={`leading-none transition-colors duration-200 ${
+                      className={`leading-none transition-colors duration-300 ease-lux ${
                         active ? 'font-bold text-forest' : 'text-charcoal/55 group-hover:text-forest'
                       }`}
                     >

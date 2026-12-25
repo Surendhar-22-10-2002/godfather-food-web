@@ -11,6 +11,7 @@
  */
 import { useState, useEffect } from 'react';
 import { motionPromise } from '../../features/motion/motion';
+import { isEntranceSuppressed } from '../../features/motion/entranceGate';
 
 // Framer-motion-specific props that should never reach a plain DOM element.
 const MOTION_PROPS = new Set([
@@ -46,6 +47,11 @@ const MOTION_PROPS = new Set([
 const tagCache = {};
 
 export function LazyMotionTag({ as = 'div', children, ...props }) {
+  // Remembered for this instance's lifetime: elements mounted during a View
+  // Transition route commit start at their final state ("initial: false") so
+  // the incoming snapshot is never captured at opacity: 0, even if
+  // framer-motion finishes loading after the transition ends.
+  const [suppressInitial] = useState(() => isEntranceSuppressed());
   // Store in an object: passing a component function directly to a state
   // setter makes React call it as an updater with the previous state (null).
   const [loaded, setLoaded] = useState(() => (tagCache[as] ? { as, Comp: tagCache[as] } : null));
@@ -67,11 +73,18 @@ export function LazyMotionTag({ as = 'div', children, ...props }) {
   const MotionTag = loaded?.as === as ? loaded.Comp : tagCache[as] || null;
   const Tag = MotionTag || as;
 
+  const shouldSuppressInitial =
+    MotionTag &&
+    suppressInitial &&
+    Object.prototype.hasOwnProperty.call(props, 'initial') &&
+    props.initial !== false;
+  const effectiveProps = shouldSuppressInitial ? { ...props, initial: false } : props;
+
   // Before framer-motion loads, strip motion-specific props so they don't
   // reach the DOM and trigger React warnings.
   const plainProps = MotionTag
-    ? props
-    : Object.fromEntries(Object.entries(props).filter(([k]) => !MOTION_PROPS.has(k)));
+    ? effectiveProps
+    : Object.fromEntries(Object.entries(effectiveProps).filter(([k]) => !MOTION_PROPS.has(k)));
 
   return <Tag {...plainProps}>{children}</Tag>;
 }

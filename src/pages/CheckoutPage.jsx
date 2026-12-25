@@ -19,6 +19,8 @@ import {
   Truck,
 } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { loadRoute } from '../app/routeLoaders';
+import { smoothNavigate } from '../app/smoothTransition';
 import { SmartImage } from '../components/ui/SmartImage';
 import {
   selectCartLines,
@@ -226,11 +228,14 @@ export default function CheckoutPage() {
   useEffect(() => {
     // A fresh visit to checkout should never inherit a previously confirmed order.
     dispatch(resetOrder());
+    // Warm the confirmation chunk while the visitor fills in checkout so the
+    // post-order View Transition never has to wait on a page chunk.
+    loadRoute('confirmation').catch(() => {});
   }, [dispatch]);
 
   useEffect(() => {
     if (order.status === 'confirmed') {
-      navigate('/order-confirmation', { replace: true });
+      smoothNavigate(() => navigate('/order-confirmation', { replace: true }));
     }
   }, [order.status, navigate]);
 

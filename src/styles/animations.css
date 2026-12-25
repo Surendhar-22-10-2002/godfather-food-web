@@ -1,7 +1,46 @@
 @layer utilities {
-  /* Critical page fade-in (used on route transitions) */
+  /* Critical page fade-in (fallback for browsers without View Transitions) */
   .animate-page-in {
-    animation: page-in 0.4s ease-out both;
+    animation: page-in 0.52s var(--ease-lux) both;
+  }
+
+  /* Pages committed through a View Transition are already animated by the
+     transition itself: keep CSS entrance keyframes from replaying afterwards. */
+  .page-enter-vt .animate-fade-up,
+  .page-enter-vt .animate-fade-up .eyebrow::before {
+    animation: none !important;
+  }
+
+  /* Staggered hero / page-intro entrance */
+  .animate-fade-up {
+    animation: fade-up 0.7s var(--ease-lux) both;
+  }
+
+  .delay-1 {
+    animation-delay: 90ms;
+  }
+  .delay-2 {
+    animation-delay: 180ms;
+  }
+  .delay-3 {
+    animation-delay: 270ms;
+  }
+  .delay-4 {
+    animation-delay: 360ms;
+  }
+
+  /* Ambient decorative loops (opacity / transform only) */
+  .animate-soft-pulse {
+    animation: soft-pulse 2.6s ease-in-out infinite;
+  }
+
+  .animate-float-soft {
+    animation: float-soft 6.5s ease-in-out infinite;
+  }
+
+  /* Menu results fade when a category / filter swaps the grid */
+  .menu-grid-enter {
+    animation: grid-in 0.5s var(--ease-lux) both;
   }
 
   /* Button confirm micro-animation (transform only) */
@@ -9,7 +48,7 @@
     animation: btn-confirm 0.34s var(--ease-lux) both;
   }
 
-  /* Badge pop (transform only) */
+  /* Badge pop (transform/opacity only) */
   .animate-badge-pop {
     animation: badge-pop 0.32s var(--ease-lux) both;
   }
@@ -29,10 +68,34 @@
     animation: bag-glow 0.5s ease-out both;
   }
 
-  /* Icon hover micro-interactions */
+  /* ------------------------------------------------------------------
+     Icon micro-interactions
+     ------------------------------------------------------------------ */
   :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field) svg.lucide {
     transform-origin: center;
-    transition: transform 0.28s var(--ease-lux);
+    transition: transform 0.34s var(--ease-lux);
+  }
+
+  /* Multi-shape icons draw one stroke after another. */
+  :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field) svg.lucide > :nth-child(2) {
+    animation-delay: 55ms;
+  }
+  :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field) svg.lucide > :nth-child(3) {
+    animation-delay: 110ms;
+  }
+  :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field) svg.lucide > :nth-child(4) {
+    animation-delay: 165ms;
+  }
+
+  :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field) svg.lucide-search > :first-child {
+    animation-delay: 85ms;
+    transition: transform 0.34s var(--ease-lux);
+  }
+  :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field) svg.lucide-search > :nth-child(2) {
+    animation-delay: 0ms;
+  }
+  :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field) svg.lucide-shopping-bag > :first-child {
+    transition: transform 0.34s var(--ease-lux);
   }
 
   @media (hover: hover) {
@@ -40,14 +103,86 @@
       svg.lucide
       :is(path, circle, line, polyline, polygon, rect, ellipse) {
       stroke-dasharray: 160;
-      animation: icon-draw 0.44s var(--ease-lux) both;
+      animation: icon-draw 0.5s var(--ease-lux) both;
     }
+
+    :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field):is(:hover, :focus-visible) .lucide-arrow-right {
+      transform: translateX(3px);
+    }
+    :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field):is(:hover, :focus-visible) .lucide-arrow-up-right {
+      transform: translate(2px, -2px);
+    }
+    :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field):is(:hover, :focus-visible) .lucide-chevron-right {
+      transform: translateX(2.5px);
+    }
+    :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field):is(:hover, :focus-visible) .lucide-chevron-down {
+      transform: translateY(2px);
+    }
+    :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field):is(:hover, :focus-visible) .lucide-plus {
+      transform: scale(1.12);
+    }
+    :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field):is(:hover, :focus-visible) .lucide-minus {
+      transform: scale(1.08);
+    }
+    :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field):is(:hover, :focus-visible) .lucide-shopping-bag {
+      transform: translateY(-1px) scale(1.04);
+    }
+    :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field):is(:hover, :focus-visible)
+      .lucide-shopping-bag
+      > :first-child {
+      transform: translateY(-1.5px);
+    }
+    :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field):is(:hover, :focus-visible) .lucide-user {
+      transform: scale(1.07);
+    }
+    :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field):is(:hover, :focus-visible) .lucide-map-pin {
+      transform: translateY(-1px) scale(1.05);
+    }
+    :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field):is(:hover, :focus-visible) .lucide-truck {
+      transform: translateX(2px);
+    }
+    :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field):is(:hover, :focus-visible) .lucide-store {
+      transform: scale(1.05);
+    }
+    :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field):is(:hover, :focus-visible)
+      .lucide-search
+      > :first-child {
+      transform: translate(1.4px, 1.4px);
+    }
+    :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field):is(:hover, :focus-visible) .lucide-x {
+      transform: rotate(90deg);
+    }
+    :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field):is(:hover, :focus-visible) .lucide-send {
+      transform: translate(2px, -2px);
+    }
+    :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field):is(:hover, :focus-visible) .lucide-phone {
+      transform: rotate(-7deg) scale(1.04);
+    }
+    :is(.btn:not(:disabled), .icon-btn, .icon-hover, .icon-field):is(:hover, :focus-visible) .lucide-trash-2 {
+      transform: rotate(-6deg) scale(1.04);
+    }
+
+    .icon-btn:hover .menu-toggle-lines > span:first-child {
+      transform: translateX(-2px) scaleX(0.86);
+    }
+    .icon-btn:hover .menu-toggle-lines > span:last-child {
+      transform: scaleX(1.36);
+    }
+  }
+
+  /* Search fields also respond once the input takes focus (typing / keyboard). */
+  .icon-field:focus-within svg.lucide :is(path, circle, line, polyline, polygon, rect, ellipse) {
+    stroke-dasharray: 160;
+    animation: icon-draw 0.5s var(--ease-lux) both;
+  }
+  .icon-field:focus-within svg.lucide-search > :first-child {
+    transform: translate(1.4px, 1.4px);
   }
 
   /* Hamburger lines */
   .menu-toggle-lines > span {
     transform-origin: right center;
-    transition: transform 0.28s var(--ease-lux), opacity 0.18s ease;
+    transition: transform 0.36s var(--ease-lux), opacity 0.22s ease;
   }
 
   .icon-btn:active .menu-toggle-lines > span {
@@ -59,6 +194,67 @@
 @keyframes page-in {
   from { opacity: 0; }
   to { opacity: 1; }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes soft-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes float-soft {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--float-rotate, 0deg));
+  }
+  50% {
+    transform: translateY(-8px) rotate(var(--float-rotate, 0deg));
+  }
+}
+
+@keyframes grid-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes line-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
 }
 
 @keyframes btn-confirm {
@@ -93,6 +289,87 @@
   100% { stroke-dashoffset: 0; stroke-opacity: 1; }
 }
 
+/* ------------------------------------------------------------------
+   Route View Transitions
+   Persistent chrome (header, mobile dock, floating cart) gets its own
+   named snapshot so it stays rock-steady while page content crossfades.
+   Old/new opacities use the same easing + duration so the browser's
+   plus-lighter crossfade sums to a full-coverage blend with no dip.
+   ------------------------------------------------------------------ */
+.site-vt-header {
+  view-transition-name: site-header;
+}
+
+.site-vt-dock {
+  view-transition-name: site-dock;
+}
+
+.site-vt-cart {
+  view-transition-name: site-cart;
+}
+
+/* Keep the live page interactive while a transition plays: the browser's
+   view-transition pseudo tree covers the viewport and would otherwise swallow
+   quick follow-up clicks on navigation links. */
+::view-transition,
+::view-transition-group(*),
+::view-transition-image-pair(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  pointer-events: none;
+}
+
+::view-transition-group(root) {
+  animation-duration: 0.56s;
+  animation-timing-function: var(--ease-lux);
+}
+
+::view-transition-old(root) {
+  animation: route-vt-out 0.56s var(--ease-lux) both;
+}
+
+::view-transition-new(root) {
+  animation: route-vt-in 0.56s var(--ease-lux) both;
+}
+
+@keyframes route-vt-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.994);
+  }
+}
+
+@keyframes route-vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.996);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+::view-transition-group(site-header),
+::view-transition-group(site-dock),
+::view-transition-group(site-cart) {
+  animation: none;
+}
+
+::view-transition-old(site-header),
+::view-transition-new(site-header),
+::view-transition-old(site-dock),
+::view-transition-new(site-dock),
+::view-transition-old(site-cart),
+::view-transition-new(site-cart) {
+  animation-duration: 0.42s;
+  animation-timing-function: var(--ease-lux);
+}
+
 /* Reduced motion - disable all animations, keep transforms instant */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -105,10 +382,30 @@
   }
 
   .animate-page-in,
+  .animate-fade-up,
+  .menu-grid-enter,
+  .animate-soft-pulse,
+  .animate-float-soft,
   .animate-btn-confirm,
   .animate-badge-pop,
   .cart-bag-arrive,
-  .cart-bag-glow {
+  .cart-bag-glow,
+  .skeleton {
+    animation: none !important;
+  }
+
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  ::view-transition-group(site-header),
+  ::view-transition-old(site-header),
+  ::view-transition-new(site-header),
+  ::view-transition-group(site-dock),
+  ::view-transition-old(site-dock),
+  ::view-transition-new(site-dock),
+  ::view-transition-group(site-cart),
+  ::view-transition-old(site-cart),
+  ::view-transition-new(site-cart) {
     animation: none !important;
   }
 
@@ -121,6 +418,10 @@
     transform: none !important;
   }
 
+  .menu-toggle-lines > span {
+    transform: none !important;
+  }
+
   .btn,
   .btn:hover,
   .btn:active,
@@ -128,6 +429,10 @@
   .icon-btn:hover,
   .icon-btn:active {
     transform: none !important;
+  }
+
+  .cat-accent {
+    transition: none !important;
   }
 
   .dish-card,

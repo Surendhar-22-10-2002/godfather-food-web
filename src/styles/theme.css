@@ -19,6 +19,11 @@
 
   /* Motion */
   --ease-lux: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Tailwind's bare `transition` / `transition-*` utilities default to 150ms
+     with a standard ease. Raise both site-wide so micro-interactions settle
+     smoothly instead of snapping; explicit duration-* utilities still win. */
+  --default-transition-duration: 280ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   --shadow-lux: 0 24px 60px -28px rgba(37, 37, 31, 0.28);
   --shadow-card: 0 14px 34px -22px rgba(37, 37, 31, 0.3);
   --shadow-soft: 0 6px 20px -12px rgba(37, 37, 31, 0.22);
