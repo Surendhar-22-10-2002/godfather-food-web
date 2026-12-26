@@ -16,9 +16,10 @@ export function applyRuntimeTheme(theme) {
 
 export const fetchStorefrontThunk = createAsyncThunk(
   'storefront/fetchBundle',
-  async () => {
+  async (_, { getState }) => {
+    const prevVersion = getState().storefront?.bundle?.generatedAt;
     const bundle = await fetchPublicStorefront();
-    if (bundle?.theme) {
+    if (bundle?.theme && (!prevVersion || bundle.generatedAt !== prevVersion)) {
       applyRuntimeTheme(bundle.theme);
     }
     return bundle;
