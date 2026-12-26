@@ -7,7 +7,11 @@ import { formatPrice } from '../../features/menu/menuSelectors';
 
 export function DeliveryStrip() {
   return (
-    <section className="relative overflow-hidden bg-cream-deep py-14 sm:py-20 lg:py-24" aria-labelledby="delivery-areas-heading">
+    <section
+      data-edit-block='{"type":"DELIVERY_AREAS"}'
+      className="relative overflow-hidden bg-cream-deep py-14 sm:py-20 lg:py-24"
+      aria-labelledby="delivery-areas-heading"
+    >
       <div className="ambient-forest pointer-events-none absolute -right-24 -top-16 h-96 w-96 rounded-full opacity-60 blur-2xl" aria-hidden="true" />
       <div className="ambient-gold pointer-events-none absolute -bottom-24 left-1/4 h-80 w-80 rounded-full opacity-50 blur-2xl" aria-hidden="true" />
 

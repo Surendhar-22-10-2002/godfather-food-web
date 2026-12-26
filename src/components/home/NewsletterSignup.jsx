@@ -9,7 +9,11 @@ const NewsletterForm = lazy(() => import('./NewsletterForm'));
 
 export function NewsletterSignup() {
   return (
-    <section className="surface-forest relative overflow-hidden py-14 sm:py-16" aria-labelledby="newsletter-heading">
+    <section
+      data-edit-block='{"type":"NEWSLETTER"}'
+      className="surface-forest relative overflow-hidden py-14 sm:py-16"
+      aria-labelledby="newsletter-heading"
+    >
       <div className="grain-overlay pointer-events-none absolute inset-0 opacity-30" aria-hidden="true" />
       <div className="app-promo-glow pointer-events-none absolute -right-24 top-1/2 h-[420px] w-[420px] -translate-y-1/2 rounded-full opacity-70 blur-2xl" aria-hidden="true" />
       <div

@@ -24,7 +24,11 @@ const pillars = [
 
 export function StoryStrip() {
   return (
-    <section className="relative overflow-hidden bg-cream py-14 sm:py-20 lg:py-24" aria-labelledby="our-kitchen-heading">
+    <section
+      data-edit-block='{"type":"PAGE_SECTION","pageCode":"HOME","sectionCode":"STORY_STRIP"}'
+      className="relative overflow-hidden bg-cream py-14 sm:py-20 lg:py-24"
+      aria-labelledby="our-kitchen-heading"
+    >
       {/* Ambient light pools keep the cream canvas from reading flat */}
       <div className="ambient-gold pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full opacity-60 blur-2xl" aria-hidden="true" />
       <div className="ambient-forest pointer-events-none absolute -right-20 bottom-0 h-80 w-80 rounded-full opacity-50 blur-2xl" aria-hidden="true" />

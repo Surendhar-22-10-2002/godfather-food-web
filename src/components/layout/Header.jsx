@@ -54,6 +54,7 @@ export function Header() {
 
   return (
     <header
+      data-edit-block='{"type":"NAV_LINKS"}'
       className={`site-vt-header sticky top-0 z-50 border-b backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-500 ease-lux lg:pointer-events-none lg:border-b-0 lg:bg-transparent lg:py-3 lg:shadow-none lg:backdrop-blur-none ${
         scrolled
           ? 'border-forest/12 bg-cream-light/95 shadow-[0_12px_30px_-24px_rgba(7,81,61,0.55)]'

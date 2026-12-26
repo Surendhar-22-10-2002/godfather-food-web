@@ -44,7 +44,12 @@ export function FoodShowcase() {
   if (!active) return null;
 
   return (
-    <section id="food-showcase" className="relative overflow-hidden bg-cream py-14 sm:py-20 lg:py-24" aria-labelledby="showcase-heading">
+    <section
+      id="food-showcase"
+      data-edit-block='{"type":"PAGE_SECTION","pageCode":"HOME","sectionCode":"SIGNATURE_SHOWCASE"}'
+      className="relative overflow-hidden bg-cream py-14 sm:py-20 lg:py-24"
+      aria-labelledby="showcase-heading"
+    >
       <div
         className="pointer-events-none absolute -right-40 top-10 h-[460px] w-[460px] rounded-full border border-gold/20"
         aria-hidden="true"

@@ -71,7 +71,10 @@ export default function AboutPage() {
 
   return (
     <div className="bg-cream">
-      <section className="surface-forest relative overflow-hidden">
+      <section
+        data-edit-block='{"type":"PAGE_SECTION","pageCode":"ABOUT","sectionCode":"HERO"}'
+        className="surface-forest relative overflow-hidden"
+      >
         <div className="grain-overlay pointer-events-none absolute inset-0 opacity-30" aria-hidden="true" />
         <div className="app-promo-glow pointer-events-none absolute -right-24 top-1/2 h-[480px] w-[480px] -translate-y-1/2 rounded-full opacity-70 blur-2xl" aria-hidden="true" />
         <div className="pointer-events-none absolute -right-20 top-10 h-[360px] w-[360px] rounded-full border border-gold/15" aria-hidden="true" />
@@ -137,7 +140,11 @@ export default function AboutPage() {
       </section>
 
       {/* Values — numbered atelier cards on a warm porcelain surface */}
-      <section className="relative overflow-hidden bg-cream-light py-14 sm:py-20 lg:py-24" aria-labelledby="about-values-heading">
+      <section
+        data-edit-block='{"type":"PAGE_SECTION","pageCode":"ABOUT","sectionCode":"VALUE_1"}'
+        className="relative overflow-hidden bg-cream-light py-14 sm:py-20 lg:py-24"
+        aria-labelledby="about-values-heading"
+      >
         <div className="ambient-gold pointer-events-none absolute -right-24 top-10 h-80 w-80 rounded-full opacity-60 blur-2xl" aria-hidden="true" />
         <div className="ambient-forest pointer-events-none absolute -left-24 bottom-0 h-80 w-80 rounded-full opacity-50 blur-2xl" aria-hidden="true" />
         <div className="container-lux relative">
@@ -182,7 +189,11 @@ export default function AboutPage() {
       </section>
 
       {/* Gallery — three framed prints with captions on card stock instead of full-bleed tiles */}
-      <section className="relative overflow-hidden bg-cream py-14 sm:py-20 lg:py-24" aria-labelledby="about-gallery-heading">
+      <section
+        data-edit-block='{"type":"MEDIA","pageCode":"ABOUT","sectionCode":"KITCHEN_GALLERY"}'
+        className="relative overflow-hidden bg-cream py-14 sm:py-20 lg:py-24"
+        aria-labelledby="about-gallery-heading"
+      >
         <div className="ambient-forest pointer-events-none absolute -right-28 top-1/3 h-96 w-96 rounded-full opacity-50 blur-2xl" aria-hidden="true" />
         <div className="container-lux relative">
           <Reveal>
