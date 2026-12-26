@@ -43,6 +43,11 @@
     animation: grid-in 0.5s var(--ease-lux) both;
   }
 
+  /* Inline deal builder slides into the page flow */
+  .deal-builder-enter {
+    animation: deal-builder-in 0.42s var(--ease-lux) both;
+  }
+
   /* Button confirm micro-animation (transform only) */
   .animate-btn-confirm {
     animation: btn-confirm 0.34s var(--ease-lux) both;
@@ -295,6 +300,28 @@
   100% { opacity: 0; transform: skewX(-18deg) translateX(560%); }
 }
 
+@keyframes select-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes deal-builder-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* ------------------------------------------------------------------
    Route View Transitions
    Persistent chrome (header, mobile dock, floating cart) gets its own
@@ -390,6 +417,8 @@
   .animate-page-in,
   .animate-fade-up,
   .menu-grid-enter,
+  .deal-builder-enter,
+  .select-menu-pop,
   .animate-soft-pulse,
   .animate-float-soft,
   .animate-btn-confirm,
@@ -435,7 +464,10 @@
   .btn:active,
   .icon-btn,
   .icon-btn:hover,
-  .icon-btn:active {
+  .icon-btn:active,
+  .deal-builder-close,
+  .deal-builder-close:hover,
+  .deal-builder-close:active {
     transform: none !important;
   }
 

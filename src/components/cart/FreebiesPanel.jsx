@@ -4,6 +4,7 @@ import { Gift, Lock, X } from 'lucide-react';
 import { selectHasDeal, selectRewardState, setReward } from '../../features/cart/cartSlice';
 import { menuItemMap } from '../../features/menu/data/menuData';
 import { formatPrice } from '../../features/menu/menuSelectors';
+import { SelectMenu } from '../ui/SelectMenu';
 
 export function FreebiesPanel({ compact = false }) {
   const dispatch = useDispatch();
@@ -84,20 +85,19 @@ export function FreebiesPanel({ compact = false }) {
               {reward.eligible && !hasDeal && (
                 <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
                   {options.length > 1 && (
-                    <label className="min-w-0 flex-1">
-                      <span className="sr-only">Choose your {reward.title.toLowerCase()} item</span>
-                      <select
-                        className="field-input !py-2 !text-base sm:!text-sm"
-                        value={selectedValue}
-                        onChange={(event) => handleChoice(reward, event.target.value)}
-                      >
-                        {options.map((item) => (
-                          <option key={item.id} value={item.id}>
-                            #{item.id} {item.name}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                    <div className="min-w-0 flex-1">
+                      <SelectMenu
+                        variant="dense"
+                        value={String(selectedValue)}
+                        onChange={(value) => handleChoice(reward, value)}
+                        options={options.map((item) => ({
+                          value: String(item.id),
+                          label: `#${item.id} ${item.name}`,
+                        }))}
+                        label={`Choose your ${reward.title.toLowerCase()} item`}
+                        menuMinWidth={260}
+                      />
+                    </div>
                   )}
                   {reward.selected ? (
                     <button

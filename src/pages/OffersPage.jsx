@@ -1,12 +1,13 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CalendarClock, Check, Gift, Sparkles } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { LazyOfferConfigModal } from '../components/offers/LazyOfferConfigModal';
+import { LazyOfferConfigPanel } from '../components/offers/LazyOfferConfigPanel';
 import { SmartImage } from '../components/ui/SmartImage';
 import { SectionHeading } from '../components/ui/SectionHeading';
 import { Reveal, Stagger, StaggerItem } from '../components/ui/Reveal';
 import {
+  dealMap,
   munchBoxOptions,
   offerGroups,
   offers,
@@ -105,6 +106,21 @@ export default function OffersPage() {
   });
 
   const [activeDealId, setActiveDealId] = useState(null);
+  const triggerRef = useRef(null);
+  const activeDeal = activeDealId ? dealMap[activeDealId] : null;
+
+  // Remember which card opened the inline builder so focus can return there on close.
+  const openDeal = (dealId) => {
+    triggerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setActiveDealId(dealId);
+  };
+
+  const closeDeal = () => {
+    setActiveDealId(null);
+    const trigger = triggerRef.current;
+    triggerRef.current = null;
+    window.requestAnimationFrame(() => trigger?.focus?.({ preventScroll: true }));
+  };
 
   return (
     <div className="bg-cream">
@@ -151,6 +167,7 @@ export default function OffersPage() {
       <div className="container-lux pb-10 pt-7 sm:py-16 lg:py-20">
         {offerGroups.map((group) => {
           const groupOffers = offers.filter((offer) => offer.group === group.id);
+          const groupDeal = activeDeal && activeDeal.group === group.id ? activeDeal : null;
           return (
             <section key={group.id} className="mb-14 last:mb-0 sm:mb-16" aria-labelledby={`group-${group.id}`}>
               <div className="mb-6">
@@ -170,10 +187,15 @@ export default function OffersPage() {
               <Stagger className="grid gap-3.5 sm:gap-4 md:grid-cols-2 lg:grid-cols-3" stagger={0.06} amount={0.05}>
                 {groupOffers.map((offer) => (
                   <StaggerItem key={offer.id} className="h-full" y={14}>
-                    <OfferCard offer={offer} onBuild={setActiveDealId} />
+                    <OfferCard offer={offer} onBuild={openDeal} />
                   </StaggerItem>
                 ))}
               </Stagger>
+              {groupDeal && (
+                <div className="mt-5 sm:mt-6">
+                  <LazyOfferConfigPanel deal={groupDeal} onClose={closeDeal} />
+                </div>
+              )}
             </section>
           );
         })}
@@ -236,7 +258,7 @@ export default function OffersPage() {
                   </ul>
                   <div className="mt-auto flex flex-col gap-3 pt-5 min-[400px]:flex-row min-[400px]:items-center min-[400px]:justify-between">
                     <span className="font-display text-[2rem] font-semibold leading-none text-forest">{formatPrice(option.price)}</span>
-                    <button type="button" className="btn btn-gold btn-sm w-full min-[400px]:w-auto" onClick={() => setActiveDealId(option.id)}>
+                    <button type="button" className="btn btn-gold btn-sm w-full min-[400px]:w-auto" onClick={() => openDeal(option.id)}>
                       Build option
                       <ArrowRight size={14} aria-hidden="true" />
                     </button>
@@ -245,6 +267,12 @@ export default function OffersPage() {
               </StaggerItem>
             ))}
           </Stagger>
+
+          {activeDeal && activeDeal.id.startsWith('munch') && (
+            <div className="relative mt-5 sm:mt-6">
+              <LazyOfferConfigPanel deal={activeDeal} onClose={closeDeal} />
+            </div>
+          )}
         </section>
 
         {/* Weekend Offer 14 */}
@@ -276,7 +304,7 @@ export default function OffersPage() {
               <p className="mt-4 max-w-xl text-sm leading-relaxed text-cream/70">{weekendOffer.description}</p>
               <div className="mt-6 flex flex-col items-start gap-4 min-[400px]:flex-row min-[400px]:items-center min-[400px]:flex-wrap">
                 <span className="price-chip px-5 py-2 font-display text-[2.1rem] font-semibold leading-none">{formatPrice(weekendOffer.price)}</span>
-                <button type="button" className="btn btn-gold btn-lg w-full min-[400px]:w-auto" onClick={() => setActiveDealId(weekendOffer.id)}>
+                <button type="button" className="btn btn-gold btn-lg w-full min-[400px]:w-auto" onClick={() => openDeal(weekendOffer.id)}>
                   Build the weekend feast
                   <ArrowRight size={15} aria-hidden="true" />
                 </button>
@@ -297,6 +325,12 @@ export default function OffersPage() {
               </div>
             </div>
           </Reveal>
+
+          {activeDeal?.id === weekendOffer.id && (
+            <div className="relative mt-6 sm:mt-7">
+              <LazyOfferConfigPanel deal={activeDeal} onClose={closeDeal} />
+            </div>
+          )}
         </section>
 
         {/* Complimentary vouchers */}
@@ -354,8 +388,6 @@ export default function OffersPage() {
           .
         </p>
       </div>
-
-      <LazyOfferConfigModal dealId={activeDealId} onClose={() => setActiveDealId(null)} />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { Leaf, Minus, Plus, ShoppingBag } from 'lucide-react';
-import { Modal } from '../ui/Modal';
+import { Drawer } from '../ui/Drawer';
 import { SmartImage } from '../ui/SmartImage';
 import { addItem } from '../../features/cart/cartSlice';
 import { flyToCart } from '../../features/cart/flyToCart';
@@ -18,6 +18,9 @@ const badgeClass = {
   'WEEKEND SPECIAL': 'badge-weekend',
   'TO SHARE': 'badge-share',
 };
+
+// Half-screen side panel on desktop, matching the right-hand basket drawer.
+const PANEL_WIDTH = 'w-[92vw] sm:w-[min(92vw,660px)] lg:w-[50vw] lg:max-w-[960px]';
 
 function CustomiseForm({ item, onClose }) {
   const dispatch = useDispatch();
@@ -53,14 +56,14 @@ function CustomiseForm({ item, onClose }) {
       }),
     );
     // Only fly the dish photo once the item is genuinely in the basket, and
-    // capture the modal image before the dialog closes.
+    // capture the panel image before the dialog closes.
     if (result?.payload) {
       flyToCart({ sourceEl: imageFrameRef.current, onArrive: pulseCart });
     }
     onClose();
     if (isDesktop) {
       // Desktop website keeps its basket drawer; the app shell gets the compact
-      // confirmation bar instead of an extra drawer on top of the sheet.
+      // confirmation bar instead of an extra drawer on top of the panel.
       openCart();
     } else {
       notifyAdded({ name: item.name, quantity });
@@ -68,7 +71,7 @@ function CustomiseForm({ item, onClose }) {
   };
 
   return (
-    <div>
+    <div className="item-panel">
       <div className="grid gap-4 sm:grid-cols-[220px_1fr] sm:gap-6">
         <div
           ref={imageFrameRef}
@@ -78,7 +81,7 @@ function CustomiseForm({ item, onClose }) {
             src={item.image}
             alt={item.name}
             className="absolute inset-0 h-full w-full"
-            sizes="(min-width: 640px) 220px, 100vw"
+            sizes="(min-width: 1024px) 240px, (min-width: 640px) 220px, 100vw"
           />
           <div
             className="pointer-events-none absolute inset-0 bg-[radial-gradient(90%_70%_at_50%_0%,rgba(255,255,255,0.28),transparent_55%)]"
@@ -98,14 +101,10 @@ function CustomiseForm({ item, onClose }) {
               </span>
             )}
           </div>
-          <p className="mt-3 hidden text-[0.7rem] font-bold uppercase tracking-[0.18em] text-gold-deep sm:block">
-            #{item.id} · {item.categoryName}
-          </p>
-          <h3 className="mt-1 hidden font-display text-[2rem] font-semibold leading-[1.02] text-forest sm:block">{item.name}</h3>
           {item.description ? (
-            <p className="mt-3 text-[0.9rem] leading-relaxed text-charcoal/70 sm:mt-2 sm:text-sm">{item.description}</p>
+            <p className="mt-3 text-[0.9rem] leading-relaxed text-charcoal/70 sm:text-sm">{item.description}</p>
           ) : (
-            <p className="mt-3 text-[0.9rem] italic leading-relaxed text-charcoal/50 sm:mt-2 sm:text-sm">
+            <p className="mt-3 text-[0.9rem] italic leading-relaxed text-charcoal/50 sm:text-sm">
               {item.needsVerification
                 ? 'Description not listed on the printed menu — please ask us to confirm details when ordering.'
                 : 'No description is listed on the printed menu for this item.'}
@@ -233,8 +232,8 @@ function CustomiseForm({ item, onClose }) {
         </div>
       </div>
 
-      {/* Action bar: pinned to the bottom of the sheet/modal at every breakpoint so the price and Add button never leave view */}
-      <div className="sticky bottom-0 z-10 -mx-5 -mb-5 mt-6 flex flex-col gap-3 border-t border-gold/25 bg-cream-light/95 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3.5 shadow-[0_-14px_26px_-22px_rgba(7,81,61,0.45)] backdrop-blur-md min-[360px]:flex-row min-[360px]:items-center min-[360px]:justify-between sm:-mx-7 sm:-mb-6 sm:px-7 sm:pb-4 sm:pt-4">
+      {/* Action bar: pinned to the bottom of the panel so the price and Add button never leave view */}
+      <div className="sticky bottom-0 z-10 -mx-5 -mb-5 mt-6 flex flex-col gap-3 border-t border-gold/25 bg-cream-light/95 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3.5 shadow-[0_-14px_26px_-22px_rgba(7,81,61,0.45)] backdrop-blur-md min-[360px]:flex-row min-[360px]:items-center min-[360px]:justify-between sm:-mx-6 sm:px-6 sm:pb-4 sm:pt-4">
         <div className="shrink-0">
           <p className="text-[0.64rem] font-bold uppercase tracking-[0.16em] text-charcoal/50">
             {quantity} × {formatPrice(unitPrice)}
@@ -256,14 +255,14 @@ export function ItemCustomizeModal() {
   const item = itemId ? menuItemMap[itemId] : null;
 
   return (
-    <Modal
+    <Drawer
       open={Boolean(item)}
       onClose={closeQuickView}
       title={item ? item.name : 'Menu item'}
       eyebrow={item ? `#${item.id} · ${item.categoryName}` : ''}
-      size="lg"
+      widthClass={PANEL_WIDTH}
     >
       {item && <CustomiseForm key={item.id} item={item} onClose={closeQuickView} />}
-    </Modal>
+    </Drawer>
   );
 }

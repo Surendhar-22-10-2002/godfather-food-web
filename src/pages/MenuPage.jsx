@@ -8,6 +8,7 @@ import { isEntranceSuppressed } from '../features/motion/entranceGate';
 import { CategoryArcNav } from '../components/menu/CategoryArcNav';
 import { ItemCard } from '../components/menu/ItemCard';
 import { MenuSearchBar } from '../components/menu/MenuSearchBar';
+import { SelectMenu } from '../components/ui/SelectMenu';
 import { categories, categoryMap } from '../features/menu/data/categories';
 import { menuItems } from '../features/menu/data/menuData';
 import { selectFilteredMenu } from '../features/menu/menuSelectors';
@@ -481,21 +482,15 @@ export default function MenuPage() {
                   <Sparkles size={14} aria-hidden="true" />
                   New items
                 </button>
-                <label className="relative inline-flex items-center">
-                  <span className="sr-only">Sort dishes</span>
-                  <SlidersHorizontal size={14} className="pointer-events-none absolute left-3.5 text-forest/60" aria-hidden="true" />
-                  <select
-                    value={sort}
-                    onChange={(event) => setSort(event.target.value)}
-                    className="field-input !min-h-11 !w-auto !rounded-full !border-forest/15 !bg-white/70 !py-2 !pl-9 !pr-8 !text-base !font-bold text-forest sm:!text-xs"
-                  >
-                    {sortOptions.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <SelectMenu
+                  variant="pill"
+                  value={sort}
+                  onChange={setSort}
+                  options={sortOptions}
+                  label="Sort dishes"
+                  leadingIcon={<SlidersHorizontal size={14} />}
+                  menuMinWidth={220}
+                />
                 {isFiltering && (
                   <button
                     type="button"

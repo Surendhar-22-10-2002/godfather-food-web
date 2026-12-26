@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import {
@@ -16,7 +16,7 @@ import { SmartImage } from '../ui/SmartImage';
 import { BrandLogo } from '../ui/BrandLogo';
 import { Reveal } from '../ui/Reveal';
 import { MobileHomeSearch } from './MobileHomeSearch';
-import { LazyOfferConfigModal } from '../offers/LazyOfferConfigModal';
+import { LazyOfferConfigPanel } from '../offers/LazyOfferConfigPanel';
 import { DeliverySelector } from '../layout/DeliverySelector';
 import { addItem } from '../../features/cart/cartSlice';
 import { getExtrasForItem } from '../../features/menu/data/customisations';
@@ -247,6 +247,21 @@ function MobileOfferCard({ deal, onBuild }) {
 export function MobileHome() {
   const [searchActive, setSearchActive] = useState(false);
   const [activeDealId, setActiveDealId] = useState(null);
+  const triggerRef = useRef(null);
+  const activeDeal = activeDealId ? dealMap[activeDealId] : null;
+
+  // Remember which offer card opened the inline builder so focus returns there on close.
+  const openDeal = (dealId) => {
+    triggerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setActiveDealId(dealId);
+  };
+
+  const closeDeal = () => {
+    setActiveDealId(null);
+    const trigger = triggerRef.current;
+    triggerRef.current = null;
+    window.requestAnimationFrame(() => trigger?.focus?.({ preventScroll: true }));
+  };
 
   const greeting = getGreeting();
   const status = getOpeningStatus();
@@ -475,9 +490,14 @@ export function MobileHome() {
               </div>
               <div className="chip-scroll -mt-1 flex snap-x gap-3 overflow-x-auto px-5 pb-2 pt-1 min-[768px]:px-8">
                 {popularOffers.map((deal) => (
-                  <MobileOfferCard key={deal.id} deal={deal} onBuild={setActiveDealId} />
+                  <MobileOfferCard key={deal.id} deal={deal} onBuild={openDeal} />
                 ))}
               </div>
+              {activeDeal && (
+                <div className="container-lux mt-4">
+                  <LazyOfferConfigPanel deal={activeDeal} onClose={closeDeal} />
+                </div>
+              )}
             </div>
           </Reveal>
 
@@ -550,8 +570,6 @@ export function MobileHome() {
           </Reveal>
         </div>
       )}
-
-      <LazyOfferConfigModal dealId={activeDealId} onClose={() => setActiveDealId(null)} />
     </div>
   );
 }

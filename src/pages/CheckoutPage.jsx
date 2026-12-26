@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { useForm, useWatch } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import {
@@ -22,6 +22,7 @@ import { usePageMeta } from '../hooks/usePageMeta';
 import { loadRoute } from '../app/routeLoaders';
 import { smoothNavigate } from '../app/smoothTransition';
 import { SmartImage } from '../components/ui/SmartImage';
+import { SelectMenu } from '../components/ui/SelectMenu';
 import {
   selectCartLines,
   selectDiscount,
@@ -554,21 +555,27 @@ export default function CheckoutPage() {
                     <label htmlFor="areaId" className="field-label">
                       Delivery area
                     </label>
-                    <select
-                      id="areaId"
-                      className="field-input"
-                      {...register('areaId', {
-                        onChange: (event) => {
-                          if (deliveryAreaMap[event.target.value]) dispatch(setAreaId(event.target.value));
-                        },
-                      })}
-                    >
-                      {deliveryAreas.map((item) => (
-                        <option key={item.id} value={item.id}>
-                          {item.name} — {formatPrice(item.charge)}
-                        </option>
-                      ))}
-                    </select>
+                    <Controller
+                      control={control}
+                      name="areaId"
+                      render={({ field }) => (
+                        <SelectMenu
+                          id="areaId"
+                          value={field.value ?? ''}
+                          onChange={(nextAreaId) => {
+                            field.onChange(nextAreaId);
+                            if (deliveryAreaMap[nextAreaId]) dispatch(setAreaId(nextAreaId));
+                          }}
+                          onBlur={field.onBlur}
+                          options={deliveryAreas.map((item) => ({
+                            value: item.id,
+                            label: `${item.name} — ${formatPrice(item.charge)}`,
+                          }))}
+                          label="Delivery area"
+                          menuMinWidth={280}
+                        />
+                      )}
+                    />
                     <p className="field-hint">
                       Delivery minimum {formatPrice(MIN_ORDER_DELIVERY)}. Your charge for {area.name} is{' '}
                       {formatPrice(area.charge)}.

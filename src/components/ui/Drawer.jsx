@@ -7,7 +7,7 @@ import { useDialogBehaviour } from '../../hooks/useDialogBehaviour';
 
 const EASE = [0.22, 1, 0.36, 1];
 
-export function Drawer({ open, onClose, title, eyebrow, children, footer, side = 'right', widthClass = 'max-w-md' }) {
+export function Drawer({ open, onClose, title, eyebrow, children, footer, side = 'right', widthClass = 'w-[92vw] max-w-md' }) {
   const panelRef = useRef(null);
   const titleId = useId();
   useDialogBehaviour(open, onClose, panelRef);
@@ -39,7 +39,7 @@ export function Drawer({ open, onClose, title, eyebrow, children, footer, side =
             animate={{ x: 0 }}
             exit={{ x: offscreen }}
             transition={{ duration: 0.52, ease: EASE }}
-            className={`absolute top-0 flex h-[100dvh] w-[92vw] flex-col border-forest/10 bg-cream-light shadow-[-30px_0_80px_-30px_rgba(0,0,0,0.75)] ${widthClass} ${
+            className={`absolute top-0 flex h-[100dvh] flex-col border-forest/10 bg-cream-light shadow-[-30px_0_80px_-30px_rgba(0,0,0,0.75)] ${widthClass} ${
               side === 'right' ? 'right-0 rounded-l-[1.5rem] sm:rounded-l-[1.75rem]' : 'left-0 rounded-r-[1.5rem] sm:rounded-r-[1.75rem]'
             }`}
           >
