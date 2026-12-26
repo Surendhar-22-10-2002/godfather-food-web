@@ -2,6 +2,7 @@ import { configureStore } from '@reduxjs/toolkit';
 import cartReducer from '../features/cart/cartSlice';
 import checkoutReducer, { initialCheckoutState } from '../features/checkout/checkoutSlice';
 import orderReducer from '../features/orders/orderSlice';
+import storefrontReducer from '../features/storefront/storefrontSlice';
 import userReducer, { loadPersistedUser, savePersistedUser } from '../features/user/userSlice';
 import { menuItemMap } from '../features/menu/data/menuData';
 import { dealMap } from '../features/menu/data/offers';
@@ -90,6 +91,7 @@ export const store = configureStore({
     cart: cartReducer,
     checkout: checkoutReducer,
     order: orderReducer,
+    storefront: storefrontReducer,
     user: userReducer,
   },
   preloadedState: {

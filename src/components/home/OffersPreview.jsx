@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import { ArrowRight, Check } from 'lucide-react';
 import { SectionHeading } from '../ui/SectionHeading';
 import { SmartImage } from '../ui/SmartImage';
@@ -6,13 +7,19 @@ import { Reveal, Stagger, StaggerItem } from '../ui/Reveal';
 import { TiltCard } from '../ui/TiltCard';
 import { offers } from '../../features/menu/data/offers';
 import { formatPrice } from '../../features/menu/menuSelectors';
+import { selectStorefrontSection } from '../../features/storefront/storefrontSlice';
 
 const previewIds = ['offer-3', 'offer-8', 'offer-11'];
 const previewDeals = previewIds.map((id) => offers.find((offer) => offer.id === id)).filter(Boolean);
 
 export function OffersPreview() {
+  const sec = useSelector((s) => selectStorefrontSection(s, 'HOME', 'DEALS_PREVIEW'));
   return (
-    <section className="offers-band surface-forest relative overflow-hidden py-14 sm:py-20 lg:py-24" aria-labelledby="meal-deals-heading">
+    <section
+      data-edit-block='{"type":"PAGE_SECTION","pageCode":"HOME","sectionCode":"DEALS_PREVIEW"}'
+      className="offers-band surface-forest relative overflow-hidden py-14 sm:py-20 lg:py-24"
+      aria-labelledby="meal-deals-heading"
+    >
       <div className="grain-overlay pointer-events-none absolute inset-0 opacity-30" aria-hidden="true" />
       <div
         className="pointer-events-none absolute -right-32 top-0 h-[420px] w-[420px] rounded-full border border-gold/15"
@@ -27,15 +34,19 @@ export function OffersPreview() {
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
             <SectionHeading
               light
-              eyebrow="Meal deals"
+              eyebrow={sec?.eyebrow || 'Meal deals'}
               title={
-                <span id="meal-deals-heading">
-                  Made for sharing.
-                  <br className="hidden sm:inline" />{' '}
-                  <em className="font-display italic text-gold-light">Priced to bring everyone.</em>
-                </span>
+                sec?.title ? (
+                  <span id="meal-deals-heading">{sec.title}</span>
+                ) : (
+                  <span id="meal-deals-heading">
+                    Made for sharing.
+                    <br className="hidden sm:inline" />{' '}
+                    <em className="font-display italic text-gold-light">Priced to bring everyone.</em>
+                  </span>
+                )
               }
-              lead="Thirteen numbered meal deals, a Munch Box Deal with three options, and our weekend Dum Biryani Feast — all built around the dishes on our menu."
+              lead={sec?.description || 'Thirteen numbered meal deals, a Munch Box Deal with three options, and our weekend Dum Biryani Feast — all built around the dishes on our menu.'}
             />
             <Link to="/offers" className="btn btn-gold w-full shrink-0 sm:w-auto">
               View all meal deals

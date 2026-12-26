@@ -1,11 +1,17 @@
 import { useState } from 'react';
+import { useSelector } from 'react-redux';
 import { ArrowRight, ArrowUpRight, CalendarClock, Check, Clock, Copy, Info, MapPin, Phone, ShoppingBag, Truck, UtensilsCrossed } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { SectionHeading } from '../components/ui/SectionHeading';
 import { Reveal, Stagger, StaggerItem } from '../components/ui/Reveal';
-import { MIN_ORDER_DELIVERY, deliveryAreas } from '../features/menu/data/delivery';
-import { getOpeningStatus, site } from '../features/menu/data/site';
+import { MIN_ORDER_DELIVERY } from '../features/menu/data/delivery';
+import {
+  selectStorefrontDeliveryAreas,
+  selectStorefrontOpeningStatus,
+  selectStorefrontSite,
+  selectStorefrontTheme,
+} from '../features/storefront/storefrontSlice';
 import { formatPrice } from '../features/menu/menuSelectors';
 
 async function copyText(text) {
@@ -33,7 +39,11 @@ export default function ContactPage() {
   });
 
   const [copied, setCopied] = useState(false);
-  const status = getOpeningStatus();
+  const site = useSelector(selectStorefrontSite);
+  const theme = useSelector(selectStorefrontTheme);
+  const deliveryAreas = useSelector(selectStorefrontDeliveryAreas);
+  const status = useSelector(selectStorefrontOpeningStatus);
+  const minDeliveryOrder = theme?.minDeliveryOrder ? Number(theme.minDeliveryOrder) : MIN_ORDER_DELIVERY;
   const directionsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${site.name}, ${site.address}`)}`;
 
   const handleCopyAddress = async () => {
@@ -48,7 +58,10 @@ export default function ContactPage() {
 
   return (
     <div className="bg-cream">
-      <section className="surface-forest relative overflow-hidden">
+      <section
+        data-edit-block='{"type":"PAGE_SECTION","pageCode":"CONTACT","sectionCode":"HERO"}'
+        className="surface-forest relative overflow-hidden"
+      >
         <div className="grain-overlay pointer-events-none absolute inset-0 opacity-30" aria-hidden="true" />
         <div className="app-promo-glow pointer-events-none absolute -right-24 top-1/2 h-[460px] w-[460px] -translate-y-1/2 rounded-full opacity-70 blur-2xl" aria-hidden="true" />
         <div className="pointer-events-none absolute -right-20 top-8 h-[320px] w-[320px] rounded-full border border-gold/15" aria-hidden="true" />
@@ -180,7 +193,7 @@ export default function ContactPage() {
                   Delivery charges
                 </span>
               }
-              lead={`We deliver across Driffield and the surrounding villages. Delivery orders have a minimum of ${formatPrice(MIN_ORDER_DELIVERY)}.`}
+              lead={`We deliver across Driffield and the surrounding villages. Delivery orders have a minimum of ${formatPrice(minDeliveryOrder)}.`}
             />
             <ul className="relative mt-6 space-y-2 sm:mt-7">
               {deliveryAreas.map((area) => (
@@ -205,6 +218,7 @@ export default function ContactPage() {
 
           <Reveal delay={0.08} className="space-y-5 sm:space-y-6">
             <section
+              data-edit-block='{"type":"FOOTER"}'
               className="allergen-label relative overflow-hidden rounded-[1.5rem] border border-gold/40 bg-gradient-to-br from-gold/20 via-gold/10 to-cream-light p-5 shadow-[var(--shadow-gold)] sm:rounded-[1.8rem] sm:p-8"
               aria-labelledby="allergen-heading"
             >

@@ -3,8 +3,11 @@ import { Link, NavLink } from 'react-router-dom';
 import { ChevronDown, MapPin, Phone, Store, Truck } from 'lucide-react';
 import { useSelector } from 'react-redux';
 import { BrandLogo } from '../ui/BrandLogo';
-import { deliveryAreaMap, deliveryAreas } from '../../features/menu/data/delivery';
-import { navLinks, site } from '../../features/menu/data/site';
+import {
+  selectStorefrontDeliveryAreas,
+  selectStorefrontNavLinks,
+  selectStorefrontSite,
+} from '../../features/storefront/storefrontSlice';
 import { formatPrice } from '../../features/menu/menuSelectors';
 import { useUIStore } from '../../stores/uiStore';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
@@ -17,6 +20,9 @@ export function Header() {
   const orderType = useSelector((s) => s.checkout.orderType);
   const areaId = useSelector((s) => s.checkout.areaId);
   const areaChosen = useSelector((s) => s.checkout.areaChosen);
+  const site = useSelector(selectStorefrontSite);
+  const navLinks = useSelector((s) => selectStorefrontNavLinks(s, 'HEADER'));
+  const deliveryAreas = useSelector(selectStorefrontDeliveryAreas);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -36,7 +42,7 @@ export function Header() {
     };
   }, []);
 
-  const area = deliveryAreaMap[areaId] || deliveryAreas[0];
+  const area = deliveryAreas.find((a) => a.id === String(areaId)) || deliveryAreas[0];
   const isCollection = orderType === 'collection';
   const StatusIcon = isCollection ? Store : areaChosen ? Truck : MapPin;
   const statusLabel = isCollection ? 'Collection' : areaChosen ? 'Delivering to' : 'Delivery';
@@ -48,6 +54,7 @@ export function Header() {
 
   return (
     <header
+      data-edit-block='{"type":"NAV_LINKS"}'
       className={`site-vt-header sticky top-0 z-50 border-b backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-500 ease-lux lg:pointer-events-none lg:border-b-0 lg:bg-transparent lg:py-3 lg:shadow-none lg:backdrop-blur-none ${
         scrolled
           ? 'border-forest/12 bg-cream-light/95 shadow-[0_12px_30px_-24px_rgba(7,81,61,0.55)]'

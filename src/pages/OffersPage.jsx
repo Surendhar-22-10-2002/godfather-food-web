@@ -169,7 +169,12 @@ export default function OffersPage() {
           const groupOffers = offers.filter((offer) => offer.group === group.id);
           const groupDeal = activeDeal && activeDeal.group === group.id ? activeDeal : null;
           return (
-            <section key={group.id} className="mb-14 last:mb-0 sm:mb-16" aria-labelledby={`group-${group.id}`}>
+            <section
+              key={group.id}
+              data-edit-block='{"type":"MEAL_DEAL"}'
+              className="mb-14 last:mb-0 sm:mb-16"
+              aria-labelledby={`group-${group.id}`}
+            >
               <div className="mb-6">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                   <div>
@@ -278,6 +283,7 @@ export default function OffersPage() {
         {/* Weekend Offer 14 */}
         <section
           id={weekendOffer.id}
+          data-edit-block='{"type":"MEAL_DEAL"}'
           className="menu-section-anchor surface-forest relative mb-14 overflow-hidden rounded-[1.75rem] border border-gold/40 p-5 text-cream-light shadow-[0_36px_70px_-44px_rgba(4,57,43,0.9)] sm:mb-16 sm:rounded-[2rem] sm:p-8 lg:p-10"
           aria-labelledby="weekend-offer-heading"
         >
@@ -334,7 +340,11 @@ export default function OffersPage() {
         </section>
 
         {/* Complimentary vouchers */}
-        <section className="info-card relative overflow-hidden p-5 sm:p-8 lg:p-10" aria-labelledby="vouchers-heading">
+        <section
+          data-edit-block='{"type":"REWARD_TIER"}'
+          className="info-card relative overflow-hidden p-5 sm:p-8 lg:p-10"
+          aria-labelledby="vouchers-heading"
+        >
           <div className="ambient-gold pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full opacity-70 blur-2xl" aria-hidden="true" />
           <Reveal className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <SectionHeading

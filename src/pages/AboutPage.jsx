@@ -1,10 +1,15 @@
 import { Link } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import { ArrowRight, CalendarClock, Flame, HeartHandshake, Leaf, MapPin, Phone, Timer } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { SmartImage } from '../components/ui/SmartImage';
 import { SectionHeading } from '../components/ui/SectionHeading';
 import { Reveal, Stagger, StaggerItem } from '../components/ui/Reveal';
-import { site } from '../features/menu/data/site';
+import {
+  selectStorefrontMedia,
+  selectStorefrontSection,
+  selectStorefrontSite,
+} from '../features/storefront/storefrontSlice';
 
 const values = [
   {
@@ -42,6 +47,21 @@ const gallery = [
 ];
 
 export default function AboutPage() {
+  const site = useSelector(selectStorefrontSite);
+  const galleryMedia = useSelector((s) => selectStorefrontMedia(s, 'ABOUT', 'KITCHEN_GALLERY'));
+  const value1 = useSelector((s) => selectStorefrontSection(s, 'ABOUT', 'VALUE_1'));
+  const value2 = useSelector((s) => selectStorefrontSection(s, 'ABOUT', 'VALUE_2'));
+  const value3 = useSelector((s) => selectStorefrontSection(s, 'ABOUT', 'VALUE_3'));
+  const value4 = useSelector((s) => selectStorefrontSection(s, 'ABOUT', 'VALUE_4'));
+
+  const resolvedValues = [value1, value2, value3, value4].map((sec, idx) =>
+    sec?.title ? { ...values[idx], title: sec.title, text: sec.description || values[idx].text } : values[idx],
+  );
+  const resolvedGallery =
+    galleryMedia.length > 0
+      ? galleryMedia.map((m) => ({ src: m.imageUrl, alt: m.altText || m.title, title: m.title }))
+      : gallery;
+
   usePageMeta({
     title: 'About Us',
     description:
@@ -51,7 +71,10 @@ export default function AboutPage() {
 
   return (
     <div className="bg-cream">
-      <section className="surface-forest relative overflow-hidden">
+      <section
+        data-edit-block='{"type":"PAGE_SECTION","pageCode":"ABOUT","sectionCode":"HERO"}'
+        className="surface-forest relative overflow-hidden"
+      >
         <div className="grain-overlay pointer-events-none absolute inset-0 opacity-30" aria-hidden="true" />
         <div className="app-promo-glow pointer-events-none absolute -right-24 top-1/2 h-[480px] w-[480px] -translate-y-1/2 rounded-full opacity-70 blur-2xl" aria-hidden="true" />
         <div className="pointer-events-none absolute -right-20 top-10 h-[360px] w-[360px] rounded-full border border-gold/15" aria-hidden="true" />
@@ -120,7 +143,11 @@ export default function AboutPage() {
       </section>
 
       {/* Values — numbered atelier cards on a warm porcelain surface */}
-      <section className="relative overflow-hidden bg-cream-light py-14 sm:py-20 lg:py-24" aria-labelledby="about-values-heading">
+      <section
+        data-edit-block='{"type":"PAGE_SECTION","pageCode":"ABOUT","sectionCode":"VALUE_1"}'
+        className="relative overflow-hidden bg-cream-light py-14 sm:py-20 lg:py-24"
+        aria-labelledby="about-values-heading"
+      >
         <div className="ambient-gold pointer-events-none absolute -right-24 top-10 h-80 w-80 rounded-full opacity-60 blur-2xl" aria-hidden="true" />
         <div className="ambient-forest pointer-events-none absolute -left-24 bottom-0 h-80 w-80 rounded-full opacity-50 blur-2xl" aria-hidden="true" />
         <div className="container-lux relative">
@@ -133,7 +160,7 @@ export default function AboutPage() {
             />
           </Reveal>
           <Stagger className="mt-9 grid gap-4 sm:mt-12 sm:grid-cols-2 sm:gap-5" stagger={0.075} amount={0.1}>
-            {values.map((value, index) => {
+            {resolvedValues.map((value, index) => {
               const Icon = value.icon;
               return (
                 <StaggerItem
@@ -165,7 +192,11 @@ export default function AboutPage() {
       </section>
 
       {/* Gallery — three framed prints with captions on card stock instead of full-bleed tiles */}
-      <section className="relative overflow-hidden bg-cream py-14 sm:py-20 lg:py-24" aria-labelledby="about-gallery-heading">
+      <section
+        data-edit-block='{"type":"MEDIA","pageCode":"ABOUT","sectionCode":"KITCHEN_GALLERY"}'
+        className="relative overflow-hidden bg-cream py-14 sm:py-20 lg:py-24"
+        aria-labelledby="about-gallery-heading"
+      >
         <div className="ambient-forest pointer-events-none absolute -right-28 top-1/3 h-96 w-96 rounded-full opacity-50 blur-2xl" aria-hidden="true" />
         <div className="container-lux relative">
           <Reveal>
@@ -182,7 +213,7 @@ export default function AboutPage() {
             </div>
           </Reveal>
           <Stagger className="mt-8 grid gap-4 sm:mt-10 sm:grid-cols-3 sm:gap-5" stagger={0.09} amount={0.1}>
-            {gallery.map((image, index) => (
+            {resolvedGallery.map((image, index) => (
               <StaggerItem
                 key={image.src}
                 as="figure"

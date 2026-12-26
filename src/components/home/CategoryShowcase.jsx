@@ -1,14 +1,17 @@
 import { Link } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { SectionHeading } from '../ui/SectionHeading';
 import { SmartImage } from '../ui/SmartImage';
 import { Reveal, Stagger, StaggerItem } from '../ui/Reveal';
 import { categoryMap } from '../../features/menu/data/categories';
 import { menuItems } from '../../features/menu/data/menuData';
+import { selectStorefrontSection } from '../../features/storefront/storefrontSlice';
 
 const showcaseIds = ['pizzas', 'kebabs', 'burgers', 'grill', 'south-indian-curry', 'desserts'];
 
 export function CategoryShowcase() {
+  const sec = useSelector((s) => selectStorefrontSection(s, 'HOME', 'CATEGORY_SHOWCASE'));
   const showcase = showcaseIds.map((id) => categoryMap[id]).filter(Boolean);
   const counts = menuItems.reduce((acc, item) => {
     acc[item.category] = (acc[item.category] || 0) + 1;
@@ -16,7 +19,11 @@ export function CategoryShowcase() {
   }, {});
 
   return (
-    <section className="section-ledger relative overflow-hidden bg-cream py-14 sm:py-20 lg:py-24" aria-labelledby="menu-categories-heading">
+    <section
+      data-edit-block='{"type":"PAGE_SECTION","pageCode":"HOME","sectionCode":"CATEGORY_SHOWCASE"}'
+      className="section-ledger relative overflow-hidden bg-cream py-14 sm:py-20 lg:py-24"
+      aria-labelledby="menu-categories-heading"
+    >
       <div className="ambient-gold pointer-events-none absolute -left-24 top-16 h-80 w-80 rounded-full opacity-60 blur-2xl" aria-hidden="true" />
       <div className="ambient-forest pointer-events-none absolute -right-24 bottom-10 h-96 w-96 rounded-full opacity-50 blur-2xl" aria-hidden="true" />
       <span className="section-ledger-index pointer-events-none absolute right-6 top-6 hidden select-none lg:inline-flex xl:right-10" aria-hidden="true">
@@ -27,15 +34,19 @@ export function CategoryShowcase() {
         <Reveal>
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
             <SectionHeading
-              eyebrow="The menu"
+              eyebrow={sec?.eyebrow || 'The menu'}
               title={
-                <span id="menu-categories-heading">
-                  One kitchen,
-                  <br className="hidden sm:inline" />{' '}
-                  <em className="font-display italic text-gold-deep">twenty-three ways</em> to feast.
-                </span>
+                sec?.title ? (
+                  <span id="menu-categories-heading">{sec.title}</span>
+                ) : (
+                  <span id="menu-categories-heading">
+                    One kitchen,
+                    <br className="hidden sm:inline" />{' '}
+                    <em className="font-display italic text-gold-deep">twenty-three ways</em> to feast.
+                  </span>
+                )
               }
-              lead="From the pizza oven and charcoal grill to curries and biryanis cooked fresh to order — explore every corner of The Godfather menu."
+              lead={sec?.description || 'From the pizza oven and charcoal grill to curries and biryanis cooked fresh to order — explore every corner of The Godfather menu.'}
             />
             <Link to="/menu" className="btn btn-outline w-full shrink-0 sm:w-auto">
               View all 23 categories
