@@ -6,7 +6,6 @@ import { LazyOfferConfigModal } from '../components/offers/LazyOfferConfigModal'
 import { SmartImage } from '../components/ui/SmartImage';
 import { SectionHeading } from '../components/ui/SectionHeading';
 import { Reveal, Stagger, StaggerItem } from '../components/ui/Reveal';
-import { TiltCard } from '../components/ui/TiltCard';
 import {
   munchBoxOptions,
   offerGroups,
@@ -18,15 +17,12 @@ import { formatPrice } from '../features/menu/menuSelectors';
 
 function OfferCard({ offer, onBuild }) {
   return (
-    <TiltCard
-      as="article"
+    <article
       id={offer.id}
-      max={4}
-      perspective={1400}
-      className="menu-section-anchor offer-card group relative flex h-full flex-col p-2.5 transition-[border-color,box-shadow] duration-300 ease-[var(--ease-lux)] hover:border-gold/70 hover:shadow-[0_38px_64px_-34px_rgba(7,81,61,0.55)] sm:p-3"
+      className="menu-section-anchor offer-card group relative flex h-full flex-col p-2 transition-[border-color,box-shadow] duration-300 ease-[var(--ease-lux)] hover:border-gold/70 hover:shadow-[0_30px_50px_-32px_rgba(7,81,61,0.55)] sm:p-2.5"
     >
       <div className="relative">
-        <div className="relative flex aspect-[16/9] items-center justify-center overflow-hidden rounded-[1.15rem] border border-gold/20 bg-forest-deep sm:aspect-[2/1] sm:rounded-[1.25rem]">
+        <div className="relative flex aspect-[16/9] items-center justify-center overflow-hidden rounded-[1rem] border border-gold/20 bg-forest-deep sm:rounded-[1.1rem]">
           <div
             className="pointer-events-none absolute inset-0"
             style={{
@@ -36,56 +32,56 @@ function OfferCard({ offer, onBuild }) {
             aria-hidden="true"
           />
           <div
-            className="pointer-events-none absolute left-1/2 top-1/2 aspect-square h-[86%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-gold/20"
+            className="pointer-events-none absolute left-1/2 top-1/2 aspect-square h-[82%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-gold/20"
             aria-hidden="true"
           />
           <SmartImage
             src={offer.image}
             alt=""
-            className="relative h-full w-full p-4"
-            imgClassName="showcase-cutout transition-transform duration-700 ease-[var(--ease-lux)] group-hover:scale-[1.06]"
+            className="relative h-full w-full p-3"
+            imgClassName="showcase-cutout transition-transform duration-700 ease-[var(--ease-lux)] group-hover:scale-[1.05]"
             transparent
             fit="contain"
-            sizes="(min-width: 1024px) 440px, (min-width: 768px) 50vw, 100vw"
+            sizes="(min-width: 1024px) 340px, (min-width: 768px) 50vw, 100vw"
           />
           <div
             className="pointer-events-none absolute inset-0 bg-gradient-to-t from-forest-deep/60 via-transparent to-transparent"
             aria-hidden="true"
           />
-          <span className="badge badge-new absolute left-3 top-3">
+          <span className="badge badge-new absolute left-2.5 top-2.5">
             Offer {offer.number}
           </span>
         </div>
-        <span className="price-chip depth-2 absolute -bottom-4 right-4 z-20 px-4 py-2 font-display text-[1.7rem] font-semibold leading-none sm:text-3xl">
+        <span className="price-chip absolute -bottom-3 right-3 z-20 px-3 py-1.5 font-display text-[1.3rem] font-semibold leading-none sm:text-[1.45rem]">
           {formatPrice(offer.price)}
         </span>
       </div>
 
-      <div className="flex flex-1 flex-col px-2 pb-2 pt-7 sm:px-3.5 sm:pb-3">
-        <h3 className="font-display text-[1.85rem] font-semibold leading-[0.98] text-forest sm:text-[2.05rem]">{offer.title}</h3>
-        <div className="rule-gold mt-3" aria-hidden="true" />
-        <p className="mt-2.5 text-sm leading-relaxed text-charcoal/70">{offer.description}</p>
-        <ul className="mt-4 grid gap-x-3 gap-y-1.5 sm:grid-cols-2">
+      <div className="flex flex-1 flex-col px-2 pb-2 pt-6 sm:px-2.5 sm:pb-2.5">
+        <h3 className="font-display text-[1.45rem] font-semibold leading-none text-forest sm:text-[1.6rem]">{offer.title}</h3>
+        <div className="rule-gold mt-2.5" aria-hidden="true" />
+        <p className="mt-2 text-[0.8rem] leading-relaxed text-charcoal/70">{offer.description}</p>
+        <ul className="mt-3 grid gap-x-3 gap-y-1 sm:grid-cols-2">
           {offer.includes.map((line) => (
-            <li key={line} className="flex items-start gap-1.5 text-xs leading-snug text-charcoal/65">
-              <span className="mt-px flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-gold/18 text-gold-deep">
-                <Check size={10} aria-hidden="true" />
+            <li key={line} className="flex items-start gap-1.5 text-[0.7rem] leading-snug text-charcoal/65">
+              <span className="mt-px flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-gold/18 text-gold-deep">
+                <Check size={9} aria-hidden="true" />
               </span>
               {line}
             </li>
           ))}
         </ul>
-        <div className="mt-auto flex items-center justify-between gap-3 pt-5 sm:pt-6">
-          <span className="hidden text-[0.62rem] font-bold uppercase tracking-[0.16em] text-gold-deep sm:block">
+        <div className="mt-auto flex items-center justify-between gap-3 pt-4">
+          <span className="hidden text-[0.58rem] font-bold uppercase tracking-[0.16em] text-gold-deep sm:block">
             Build your own
           </span>
           <button type="button" className="btn btn-gold btn-sm w-full sm:w-auto" onClick={() => onBuild(offer.id)}>
             Choose &amp; add to cart
-            <ArrowRight size={15} aria-hidden="true" />
+            <ArrowRight size={14} aria-hidden="true" />
           </button>
         </div>
       </div>
-    </TiltCard>
+    </article>
   );
 }
 
@@ -156,7 +152,7 @@ export default function OffersPage() {
                 </div>
                 <div className="rule-gold mt-4" aria-hidden="true" />
               </div>
-              <Stagger className="grid gap-4 sm:gap-5 md:grid-cols-2" stagger={0.06} amount={0.05}>
+              <Stagger className="grid gap-3.5 sm:gap-4 md:grid-cols-2 lg:grid-cols-3" stagger={0.06} amount={0.05}>
                 {groupOffers.map((offer) => (
                   <StaggerItem key={offer.id} className="h-full" y={14}>
                     <OfferCard offer={offer} onBuild={setActiveDealId} />
