@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { Provider } from 'react-redux';
 import { store } from './app/store';
 import { RoutePage } from './app/RoutePage';
+import { EditorBridge } from './features/storefront/EditorBridge';
 import { fetchStorefrontThunk } from './features/storefront/storefrontSlice';
 import { Layout } from './components/layout/Layout';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
@@ -14,6 +15,7 @@ export default function App() {
 
   return (
     <Provider store={store}>
+      <EditorBridge />
       {/* useTransitions={false} keeps router location updates synchronous so
           View Transition commits can capture the new route in one paint. */}
       <BrowserRouter useTransitions={false}>

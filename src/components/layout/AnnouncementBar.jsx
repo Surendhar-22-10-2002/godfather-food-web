@@ -24,7 +24,10 @@ export function AnnouncementBar() {
     .replace(/ (AM|PM) – /, '–')
     .replace(/ (AM|PM)$/, '$1');
   return (
-    <div className="relative z-50 hidden bg-forest-deep text-cream-light lg:block">
+    <div
+      data-edit-block='{"type":"ANNOUNCEMENT"}'
+      className="relative z-50 hidden bg-forest-deep text-cream-light lg:block"
+    >
       <div className="container-lux flex h-[38px] items-center justify-between gap-3 text-[0.68rem] font-semibold tracking-[0.05em] sm:gap-4 sm:text-[0.72rem]">
         <p className="flex min-w-0 items-center gap-2">
           <span

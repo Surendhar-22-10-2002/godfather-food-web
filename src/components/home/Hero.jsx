@@ -47,7 +47,11 @@ export function Hero() {
   const drift = (pct) => (reduceMotion ? undefined : `${pct * scrollYProgress}%`);
 
   return (
-    <section ref={sectionRef} className="hero-section surface-forest relative overflow-hidden">
+    <section
+      ref={sectionRef}
+      data-edit-block='{"type":"PAGE_SECTION","pageCode":"HOME","sectionCode":"HERO"}'
+      className="hero-section surface-forest relative overflow-hidden"
+    >
       <div className="grain-overlay pointer-events-none absolute inset-0 opacity-35" aria-hidden="true" />
 
       {/* Cinematic lighting + architectural rings */}

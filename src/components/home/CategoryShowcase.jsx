@@ -20,7 +20,11 @@ export function CategoryShowcase() {
   }, {});
 
   return (
-    <section className="relative overflow-hidden bg-cream py-14 sm:py-20 lg:py-24" aria-labelledby="menu-categories-heading">
+    <section
+      data-edit-block='{"type":"PAGE_SECTION","pageCode":"HOME","sectionCode":"CATEGORY_SHOWCASE"}'
+      className="relative overflow-hidden bg-cream py-14 sm:py-20 lg:py-24"
+      aria-labelledby="menu-categories-heading"
+    >
       <div className="ambient-gold pointer-events-none absolute -left-24 top-16 h-80 w-80 rounded-full opacity-60 blur-2xl" aria-hidden="true" />
       <div className="ambient-forest pointer-events-none absolute -right-24 bottom-10 h-96 w-96 rounded-full opacity-50 blur-2xl" aria-hidden="true" />
 

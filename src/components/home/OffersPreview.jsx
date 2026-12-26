@@ -15,7 +15,11 @@ const previewDeals = previewIds.map((id) => offers.find((offer) => offer.id === 
 export function OffersPreview() {
   const sec = useSelector((s) => selectStorefrontSection(s, 'HOME', 'DEALS_PREVIEW'));
   return (
-    <section className="surface-forest relative overflow-hidden py-14 sm:py-20 lg:py-24" aria-labelledby="meal-deals-heading">
+    <section
+      data-edit-block='{"type":"PAGE_SECTION","pageCode":"HOME","sectionCode":"DEALS_PREVIEW"}'
+      className="surface-forest relative overflow-hidden py-14 sm:py-20 lg:py-24"
+      aria-labelledby="meal-deals-heading"
+    >
       <div className="grain-overlay pointer-events-none absolute inset-0 opacity-30" aria-hidden="true" />
       <div
         className="pointer-events-none absolute -right-32 top-0 h-[420px] w-[420px] rounded-full border border-gold/15"

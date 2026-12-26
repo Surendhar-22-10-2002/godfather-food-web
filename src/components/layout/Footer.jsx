@@ -29,7 +29,10 @@ export function Footer() {
       : 'pb-[var(--bottom-nav-offset)]';
 
   return (
-    <footer className={`surface-forest relative mt-auto overflow-hidden ${mobileBottomPad} lg:pb-0`}>
+    <footer
+      data-edit-block='{"type":"FOOTER"}'
+      className={`surface-forest relative mt-auto overflow-hidden ${mobileBottomPad} lg:pb-0`}
+    >
       <div className="grain-overlay pointer-events-none absolute inset-0 opacity-40" aria-hidden="true" />
       <div className="ambient-gold pointer-events-none absolute -left-24 top-0 h-80 w-80 rounded-full opacity-50 blur-2xl" aria-hidden="true" />
       <div className="pointer-events-none absolute -right-20 bottom-0 h-72 w-72 rounded-full border border-gold/10" aria-hidden="true" />
