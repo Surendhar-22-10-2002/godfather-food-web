@@ -1,11 +1,14 @@
 import { Link } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import { ArrowRight } from 'lucide-react';
 import { SectionHeading } from '../ui/SectionHeading';
 import { ItemCard } from '../menu/ItemCard';
 import { Reveal, Stagger, StaggerItem } from '../ui/Reveal';
 import { featuredItemIds, menuItemMap } from '../../features/menu/data/menuData';
+import { selectStorefrontSection } from '../../features/storefront/storefrontSlice';
 
 export function FeaturedDishes() {
+  const sec = useSelector((s) => selectStorefrontSection(s, 'HOME', 'HOUSE_FAVOURITES'));
   const featured = featuredItemIds.map((id) => menuItemMap[id]).filter(Boolean);
 
   return (
@@ -16,15 +19,19 @@ export function FeaturedDishes() {
         <Reveal>
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
             <SectionHeading
-              eyebrow="House favourites"
+              eyebrow={sec?.eyebrow || 'House favourites'}
               title={
-                <span id="house-favourites-heading">
-                  The dishes people
-                  <br className="hidden sm:inline" />{' '}
-                  <em className="font-display italic text-gold-deep">come back for.</em>
-                </span>
+                sec?.title ? (
+                  <span id="house-favourites-heading">{sec.title}</span>
+                ) : (
+                  <span id="house-favourites-heading">
+                    The dishes people
+                    <br className="hidden sm:inline" />{' '}
+                    <em className="font-display italic text-gold-deep">come back for.</em>
+                  </span>
+                )
               }
-              lead="A few of the plates our regulars reach for first — from the Godfather Special pizza to our clay-oven grills and Dum Biryani."
+              lead={sec?.description || 'A few of the plates our regulars reach for first — from the Godfather Special pizza to our clay-oven grills and Dum Biryani.'}
             />
             <Link to="/menu" className="btn btn-outline w-full shrink-0 sm:w-auto">
               See all {Object.keys(menuItemMap).length} dishes

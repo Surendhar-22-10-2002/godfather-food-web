@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { SectionHeading } from '../ui/SectionHeading';
 import { SmartImage } from '../ui/SmartImage';
@@ -6,10 +7,12 @@ import { Reveal, Stagger, StaggerItem } from '../ui/Reveal';
 import { TiltCard } from '../ui/TiltCard';
 import { categoryMap } from '../../features/menu/data/categories';
 import { menuItems } from '../../features/menu/data/menuData';
+import { selectStorefrontSection } from '../../features/storefront/storefrontSlice';
 
 const showcaseIds = ['pizzas', 'kebabs', 'burgers', 'grill', 'south-indian-curry', 'desserts'];
 
 export function CategoryShowcase() {
+  const sec = useSelector((s) => selectStorefrontSection(s, 'HOME', 'CATEGORY_SHOWCASE'));
   const showcase = showcaseIds.map((id) => categoryMap[id]).filter(Boolean);
   const counts = menuItems.reduce((acc, item) => {
     acc[item.category] = (acc[item.category] || 0) + 1;
@@ -25,15 +28,19 @@ export function CategoryShowcase() {
         <Reveal>
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
             <SectionHeading
-              eyebrow="The menu"
+              eyebrow={sec?.eyebrow || 'The menu'}
               title={
-                <span id="menu-categories-heading">
-                  One kitchen,
-                  <br className="hidden sm:inline" />{' '}
-                  <em className="font-display italic text-gold-deep">twenty-three ways</em> to feast.
-                </span>
+                sec?.title ? (
+                  <span id="menu-categories-heading">{sec.title}</span>
+                ) : (
+                  <span id="menu-categories-heading">
+                    One kitchen,
+                    <br className="hidden sm:inline" />{' '}
+                    <em className="font-display italic text-gold-deep">twenty-three ways</em> to feast.
+                  </span>
+                )
               }
-              lead="From the pizza oven and charcoal grill to curries and biryanis cooked fresh to order — explore every corner of The Godfather menu."
+              lead={sec?.description || 'From the pizza oven and charcoal grill to curries and biryanis cooked fresh to order — explore every corner of The Godfather menu.'}
             />
             <Link to="/menu" className="btn btn-outline w-full shrink-0 sm:w-auto">
               View all 23 categories

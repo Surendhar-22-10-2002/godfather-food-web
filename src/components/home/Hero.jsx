@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import { LazyMotionTag } from '../ui/LazyMotionTag';
 import { ArrowRight, Clock, MapPin, Phone } from 'lucide-react';
@@ -7,6 +8,7 @@ import { categories } from '../../features/menu/data/categories';
 import { menuItems } from '../../features/menu/data/menuData';
 import { offers, munchBoxOptions } from '../../features/menu/data/offers';
 import { getOpeningStatus, site } from '../../features/menu/data/site';
+import { selectStorefrontSection } from '../../features/storefront/storefrontSlice';
 import { usePointerParallax } from '../../hooks/usePointerParallax';
 import { prefersReducedMotion } from '../../hooks/useMediaQuery';
 
@@ -21,6 +23,7 @@ import { prefersReducedMotion } from '../../hooks/useMediaQuery';
  * framer-motion loads on demand only when other components need it.
  */
 export function Hero() {
+  const heroSec = useSelector((s) => selectStorefrontSection(s, 'HOME', 'HERO'));
   const status = getOpeningStatus();
   const sectionRef = usePointerParallax();
   const reduceMotion = prefersReducedMotion();
@@ -73,14 +76,16 @@ export function Hero() {
         <div className="flex flex-col pb-12 pt-10 sm:pb-12 sm:pt-14 lg:grid lg:grid-cols-[1.02fr_0.98fr] lg:grid-rows-[auto_auto_auto] lg:gap-x-6 lg:pb-16 lg:pt-20 xl:gap-x-10 xl:pb-20 xl:pt-24">
           {/* Eyebrow → headline → short description */}
           <div className="order-1 animate-fade-up lg:col-start-1 lg:row-start-1 lg:self-end">
-            <span className="eyebrow eyebrow-light">Driffield · Est. 2010</span>
+            <span className="eyebrow eyebrow-light">{heroSec?.eyebrow || 'Driffield · Est. 2010'}</span>
             <h1 className="mt-4 text-balance text-[clamp(2.625rem,11.2vw,3.375rem)] leading-[0.95] text-cream-light sm:mt-5 sm:text-6xl lg:text-[4.4rem] xl:text-[5.1rem]">
-              A taste worth
-              <span className="block font-display italic text-gold-light">coming back for.</span>
+              {heroSec?.title || 'A taste worth'}
+              <span className="block font-display italic text-gold-light">
+                {heroSec?.subtitle || 'coming back for.'}
+              </span>
             </h1>
             <p className="mt-4 max-w-xl text-pretty text-[0.95rem] leading-relaxed text-cream/75 sm:mt-6 sm:text-base">
-              Hand-stretched pizzas, char-grilled kebabs, stacked burgers and a proper Indian kitchen — cooked fresh to order
-              at our Driffield kitchen for delivery or collection.
+              {heroSec?.description ||
+                'Hand-stretched pizzas, char-grilled kebabs, stacked burgers and a proper Indian kitchen — cooked fresh to order at our Driffield kitchen for delivery or collection.'}
             </p>
           </div>
 
