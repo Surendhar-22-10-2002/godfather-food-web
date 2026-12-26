@@ -3,13 +3,21 @@ import { useSelector } from 'react-redux';
 import { Clock, MapPin, Phone } from 'lucide-react';
 import { BrandLogo } from '../ui/BrandLogo';
 import { selectCartCount } from '../../features/cart/cartSlice';
-import { deliveryAreas } from '../../features/menu/data/delivery';
-import { navLinks, site } from '../../features/menu/data/site';
+import {
+  selectStorefrontDeliveryAreas,
+  selectStorefrontNavLinks,
+  selectStorefrontSite,
+  selectStorefrontTheme,
+} from '../../features/storefront/storefrontSlice';
 import { formatPrice } from '../../features/menu/menuSelectors';
 
 export function Footer() {
   const { pathname } = useLocation();
   const cartCount = useSelector(selectCartCount);
+  const site = useSelector(selectStorefrontSite);
+  const theme = useSelector(selectStorefrontTheme);
+  const navLinks = useSelector((s) => selectStorefrontNavLinks(s, 'FOOTER'));
+  const deliveryAreas = useSelector(selectStorefrontDeliveryAreas);
   const focusedRoute = pathname.startsWith('/checkout') || pathname.startsWith('/order-confirmation');
   const cartWithBar = pathname === '/cart' && cartCount > 0;
   // Keep the compact footer clear of the fixed app bars: the bottom tab bar,
@@ -34,18 +42,19 @@ export function Footer() {
               </span>
               <span className="min-w-0">
                 <span className="block truncate font-display text-[1.7rem] font-semibold leading-none text-cream-light sm:text-3xl">
-                  The Godfather
+                  {site.shortName}
                 </span>
                 <span className="mt-1 block text-[0.6rem] font-bold uppercase tracking-[0.26em] text-gold-light sm:text-[0.62rem]">
-                  Driffield · Est. 2010
+                  {theme?.tagline || 'Driffield · Est. 2010'}
                 </span>
               </span>
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-cream/70 sm:mt-5">
-              {site.tagline}. Freshly made in Driffield for delivery and collection — from hand-stretched pizzas to our clay-oven
-              Indian kitchen.
+              {theme?.footerDescription || `${site.tagline}. Freshly made in Driffield for delivery and collection — from hand-stretched pizzas to our clay-oven Indian kitchen.`}
             </p>
-            <p className="mt-4 font-display text-xl italic text-gold-light sm:mt-5">Fresh Food · Happy People</p>
+            <p className="mt-4 font-display text-xl italic text-gold-light sm:mt-5">
+              {theme?.footerTagline || 'Fresh Food · Happy People'}
+            </p>
           </div>
 
           <div className="lg:col-span-2">
@@ -120,8 +129,8 @@ export function Footer() {
         <div className="mt-10 border-t border-gold/20 pt-6 sm:mt-12">
           <p className="text-xs leading-relaxed text-cream/50">{site.allergenNote}</p>
           <div className="mt-4 flex flex-col gap-2 text-[0.7rem] text-cream/45 sm:flex-row sm:items-center sm:justify-between">
-            <p>© {new Date().getFullYear()} The Godfather Food, Driffield. All rights reserved.</p>
-            <p>Menu prices and availability are subject to change. Images are representative.</p>
+            <p>{theme?.copyrightText || `© ${new Date().getFullYear()} ${site.name}, Driffield. All rights reserved.`}</p>
+            <p>{theme?.priceDisclaimer || 'Menu prices and availability are subject to change. Images are representative.'}</p>
           </div>
         </div>
       </div>

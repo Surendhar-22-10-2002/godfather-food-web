@@ -1,8 +1,23 @@
 import { Clock, Phone } from 'lucide-react';
-import { site, getOpeningStatus } from '../../features/menu/data/site';
+import { useSelector } from 'react-redux';
+import {
+  selectStorefrontOpeningStatus,
+  selectStorefrontSite,
+  selectStorefrontTheme,
+} from '../../features/storefront/storefrontSlice';
 
 export function AnnouncementBar() {
-  const status = getOpeningStatus();
+  const site = useSelector(selectStorefrontSite);
+  const theme = useSelector(selectStorefrontTheme);
+  const status = useSelector(selectStorefrontOpeningStatus);
+
+  if (theme && theme.announcementEnabled === false) {
+    return null;
+  }
+
+  const announcementText =
+    theme?.announcementText || 'Free garlic bread on orders over £20 — on request only';
+
   // Phones get a shorter "3:30–11 PM" style range so the status never truncates next to the phone number.
   const compactHours = status.todayHours
     .replace(/:00 /g, ' ')
@@ -27,7 +42,7 @@ export function AnnouncementBar() {
           </span>
         </p>
         <p className="hidden items-center gap-2 text-cream/80 md:flex">
-          <span>Free garlic bread on orders over £20 — on request only</span>
+          <span>{announcementText}</span>
           <span className="text-cream/35">·</span>
           <a href={site.phoneHref} className="inline-flex items-center gap-1.5 text-gold-light transition hover:text-white">
             <Phone size={12} aria-hidden="true" />
@@ -37,7 +52,7 @@ export function AnnouncementBar() {
         <a
           href={site.phoneHref}
           className="inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap text-gold-light md:hidden"
-          aria-label={`Call The Godfather Food on ${site.phoneDisplay}`}
+          aria-label={`Call ${site.name} on ${site.phoneDisplay}`}
         >
           <Phone size={12} aria-hidden="true" />
           {site.phoneDisplay}

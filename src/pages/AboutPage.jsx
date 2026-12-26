@@ -1,10 +1,15 @@
 import { Link } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import { ArrowRight, CalendarClock, Flame, HeartHandshake, Leaf, MapPin, Phone, Timer } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { SmartImage } from '../components/ui/SmartImage';
 import { SectionHeading } from '../components/ui/SectionHeading';
 import { Reveal, Stagger, StaggerItem } from '../components/ui/Reveal';
-import { site } from '../features/menu/data/site';
+import {
+  selectStorefrontMedia,
+  selectStorefrontSection,
+  selectStorefrontSite,
+} from '../features/storefront/storefrontSlice';
 
 const values = [
   {
@@ -42,6 +47,21 @@ const gallery = [
 ];
 
 export default function AboutPage() {
+  const site = useSelector(selectStorefrontSite);
+  const galleryMedia = useSelector((s) => selectStorefrontMedia(s, 'ABOUT', 'KITCHEN_GALLERY'));
+  const value1 = useSelector((s) => selectStorefrontSection(s, 'ABOUT', 'VALUE_1'));
+  const value2 = useSelector((s) => selectStorefrontSection(s, 'ABOUT', 'VALUE_2'));
+  const value3 = useSelector((s) => selectStorefrontSection(s, 'ABOUT', 'VALUE_3'));
+  const value4 = useSelector((s) => selectStorefrontSection(s, 'ABOUT', 'VALUE_4'));
+
+  const resolvedValues = [value1, value2, value3, value4].map((sec, idx) =>
+    sec?.title ? { ...values[idx], title: sec.title, text: sec.description || values[idx].text } : values[idx],
+  );
+  const resolvedGallery =
+    galleryMedia.length > 0
+      ? galleryMedia.map((m) => ({ src: m.imageUrl, alt: m.altText || m.title, title: m.title }))
+      : gallery;
+
   usePageMeta({
     title: 'About Us',
     description:
@@ -130,7 +150,7 @@ export default function AboutPage() {
             />
           </Reveal>
           <Stagger className="mt-9 grid gap-4 sm:mt-12 sm:grid-cols-2 sm:gap-5" stagger={0.075} amount={0.1}>
-            {values.map((value, index) => {
+            {resolvedValues.map((value, index) => {
               const Icon = value.icon;
               return (
                 <StaggerItem
@@ -179,7 +199,7 @@ export default function AboutPage() {
             </div>
           </Reveal>
           <Stagger className="mt-8 grid gap-4 sm:mt-10 sm:grid-cols-3 sm:gap-5" stagger={0.09} amount={0.1}>
-            {gallery.map((image, index) => (
+            {resolvedGallery.map((image, index) => (
               <StaggerItem
                 key={image.src}
                 as="figure"
