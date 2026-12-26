@@ -390,7 +390,8 @@
   .animate-badge-pop,
   .cart-bag-arrive,
   .cart-bag-glow,
-  .skeleton {
+  .skeleton,
+  .smart-image-skeleton::before {
     animation: none !important;
   }
 
