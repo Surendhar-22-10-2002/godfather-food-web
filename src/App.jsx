@@ -15,10 +15,10 @@ export default function App() {
 
   return (
     <Provider store={store}>
-      <EditorBridge />
       {/* useTransitions={false} keeps router location updates synchronous so
           View Transition commits can capture the new route in one paint. */}
       <BrowserRouter useTransitions={false}>
+        <EditorBridge />
         <ErrorBoundary>
           <Routes>
             <Route element={<Layout />}>
