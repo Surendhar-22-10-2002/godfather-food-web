@@ -46,6 +46,10 @@ export function Hero() {
   return (
     <section ref={sectionRef} className="hero-section surface-forest relative overflow-hidden">
       <div className="grain-overlay pointer-events-none absolute inset-0 opacity-35" aria-hidden="true" />
+      <div className="hero-sunburst" aria-hidden="true" />
+      <span className="edge-serial edge-serial-light" aria-hidden="true">
+        25 Mill Street · Driffield · Est. 2010
+      </span>
 
       {/* Cinematic lighting + architectural rings */}
       <div

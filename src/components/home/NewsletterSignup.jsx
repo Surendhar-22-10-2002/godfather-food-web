@@ -9,8 +9,17 @@ const NewsletterForm = lazy(() => import('./NewsletterForm'));
 
 export function NewsletterSignup() {
   return (
-    <section className="surface-forest relative overflow-hidden py-14 sm:py-16" aria-labelledby="newsletter-heading">
+    <section className="newsletter-post surface-forest relative overflow-hidden py-14 sm:py-16" aria-labelledby="newsletter-heading">
       <div className="grain-overlay pointer-events-none absolute inset-0 opacity-30" aria-hidden="true" />
+      <div className="postmark" aria-hidden="true">
+        <span>
+          Driffield
+          <br />
+          YO25 6TN
+          <br />
+          Est. 2010
+        </span>
+      </div>
       <div className="app-promo-glow pointer-events-none absolute -right-24 top-1/2 h-[420px] w-[420px] -translate-y-1/2 rounded-full opacity-70 blur-2xl" aria-hidden="true" />
       <div
         className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full border border-gold/15"
@@ -30,7 +39,7 @@ export function NewsletterSignup() {
             </p>
           </Reveal>
 
-          <Reveal delay={0.1} y={16} className="glass-dark rounded-[1.5rem] p-5 sm:rounded-[1.75rem] sm:p-7">
+          <Reveal delay={0.1} y={16} className="newsletter-card glass-dark rounded-[1.5rem] p-5 sm:rounded-[1.75rem] sm:p-7">
             {!isNewsletterConfigured ? (
               <div>
                 <span className="flex h-12 w-12 items-center justify-center rounded-[1rem] border border-gold/40 bg-gold/15 text-gold-light shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">

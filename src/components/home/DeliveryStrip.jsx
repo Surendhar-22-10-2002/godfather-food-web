@@ -7,11 +7,29 @@ import { formatPrice } from '../../features/menu/menuSelectors';
 
 export function DeliveryStrip() {
   return (
-    <section className="relative overflow-hidden bg-cream-deep py-14 sm:py-20 lg:py-24" aria-labelledby="delivery-areas-heading">
+    <section className="delivery-map relative overflow-hidden bg-cream-deep py-14 sm:py-20 lg:py-24" aria-labelledby="delivery-areas-heading">
       <div className="ambient-forest pointer-events-none absolute -right-24 -top-16 h-96 w-96 rounded-full opacity-60 blur-2xl" aria-hidden="true" />
       <div className="ambient-gold pointer-events-none absolute -bottom-24 left-1/4 h-80 w-80 rounded-full opacity-50 blur-2xl" aria-hidden="true" />
+      <svg
+        className="map-route hidden lg:block"
+        viewBox="0 0 1200 160"
+        fill="none"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M-40 118 C 180 20, 320 160, 520 84 S 880 12, 1240 96"
+          stroke="rgba(168, 134, 75, 0.42)"
+          strokeWidth="1.5"
+          strokeDasharray="3 7"
+          strokeLinecap="round"
+        />
+        <circle cx="260" cy="74" r="4" fill="#C8A66B" />
+        <circle cx="760" cy="86" r="4" fill="#07513D" />
+        <circle cx="1040" cy="58" r="4" fill="#C8A66B" />
+      </svg>
 
-      <div className="container-lux relative">
+      <div className="container-lux relative z-[1]">
         <div className="grid gap-10 sm:gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
           <Reveal>
             <SectionHeading

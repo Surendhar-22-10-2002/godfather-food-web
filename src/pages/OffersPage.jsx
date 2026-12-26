@@ -119,7 +119,11 @@ export default function OffersPage() {
           className="pointer-events-none absolute right-[14%] top-10 hidden h-2 w-2 rounded-full bg-gold/70 shadow-[0_0_18px_6px_rgba(200,166,107,0.35)] lg:block"
           aria-hidden="true"
         />
-        <div className="container-lux relative pb-5 pt-4 sm:py-16 lg:py-20">
+        <div className="offers-hero-stub" aria-hidden="true">
+          <em>Deal stubs</em>
+          <span>01 — 13</span>
+        </div>
+        <div className="container-lux relative z-[2] pb-5 pt-4 sm:py-16 lg:py-20">
           <div className="animate-fade-up">
           <span className="eyebrow eyebrow-light">Meal deals &amp; vouchers</span>
           <h1 className="mt-2.5 max-w-4xl text-balance text-[2rem] leading-[0.98] text-cream-light min-[400px]:text-[2.25rem] sm:mt-5 sm:text-6xl sm:leading-[0.94] lg:text-7xl">

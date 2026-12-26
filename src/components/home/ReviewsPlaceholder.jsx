@@ -10,10 +10,14 @@ export function ReviewsPlaceholder() {
       <div className="ambient-gold pointer-events-none absolute -right-20 bottom-0 h-80 w-80 rounded-full opacity-70 blur-2xl" aria-hidden="true" />
 
       <div className="container-lux relative">
-        <Reveal className="relative overflow-hidden rounded-[1.75rem] border border-white/70 bg-gradient-to-br from-cream via-cream-light/80 to-cream-deep p-1.5 shadow-[0_36px_70px_-42px_rgba(7,81,61,0.55)] sm:rounded-[2.2rem] sm:p-2.5">
+        <Reveal className="reviews-frame relative overflow-hidden rounded-[1.75rem] border border-white/70 bg-gradient-to-br from-cream via-cream-light/80 to-cream-deep p-1.5 shadow-[0_36px_70px_-42px_rgba(7,81,61,0.55)] sm:rounded-[2.2rem] sm:p-2.5">
           <div className="grain-overlay pointer-events-none absolute inset-0 opacity-40" aria-hidden="true" />
           <div className="relative grid items-center gap-7 rounded-[1.45rem] border border-white/50 bg-cream-light/55 px-4 py-7 backdrop-blur-md sm:gap-8 sm:rounded-[1.8rem] sm:px-9 sm:py-11 lg:grid-cols-[1.08fr_0.92fr] lg:px-12">
             <div>
+              <span className="reviews-seal" aria-hidden="true">
+                <em>Verified</em>
+                <i>reviews only</i>
+              </span>
               <span className="eyebrow">Customer reviews</span>
               <h2 id="reviews-heading" className="mt-4 text-balance text-[2.1rem] leading-[1] sm:text-5xl sm:leading-[0.98]">
                 Genuine reviews only.

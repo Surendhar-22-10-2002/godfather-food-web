@@ -56,6 +56,9 @@ export default function AboutPage() {
         <div className="app-promo-glow pointer-events-none absolute -right-24 top-1/2 h-[480px] w-[480px] -translate-y-1/2 rounded-full opacity-70 blur-2xl" aria-hidden="true" />
         <div className="pointer-events-none absolute -right-20 top-10 h-[360px] w-[360px] rounded-full border border-gold/15" aria-hidden="true" />
         <div className="pointer-events-none absolute -left-24 -top-20 h-72 w-72 rounded-full border border-gold/10" aria-hidden="true" />
+        <span className="edge-serial edge-serial-light" aria-hidden="true">
+          Our story · Driffield · Since 2010
+        </span>
         <div className="container-lux relative grid items-center gap-10 py-14 sm:py-16 lg:grid-cols-[1.05fr_0.95fr] lg:py-20">
           <div className="animate-fade-up">
             <span className="eyebrow eyebrow-light">Our story</span>
@@ -137,7 +140,7 @@ export default function AboutPage() {
                   key={value.title}
                   as="article"
                   y={14}
-                  className="info-card info-card-interactive group flex flex-col p-5 sm:p-7"
+                  className="about-value-card group flex flex-col p-5 sm:p-7"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <span className="flex h-12 w-12 items-center justify-center rounded-[1rem] border border-white/15 bg-gradient-to-b from-forest-soft to-forest-deep text-gold-light shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_14px_24px_-14px_rgba(7,81,61,0.8)]">
@@ -184,7 +187,7 @@ export default function AboutPage() {
                 key={image.src}
                 as="figure"
                 y={16}
-                className="group card-lift rounded-[1.5rem] border border-forest/10 bg-cream-light p-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_20px_40px_-30px_rgba(7,81,61,0.5)] hover:border-gold/55 hover:shadow-[0_34px_56px_-32px_rgba(7,81,61,0.5)]"
+                className="about-print group rounded-[1.5rem] border border-forest/10 bg-cream-light p-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_20px_40px_-30px_rgba(7,81,61,0.5)] hover:border-gold/55 hover:shadow-[0_34px_56px_-32px_rgba(7,81,61,0.5)]"
               >
                 <div className={`media-frame relative aspect-[4/3] w-full rounded-[1.15rem] ${image.frameClass || ''}`}>
                   <SmartImage
@@ -194,7 +197,8 @@ export default function AboutPage() {
                     imgClassName={`transition-transform duration-700 ease-[var(--ease-lux)] group-hover:scale-[1.05] ${image.imgClassName || ''}`}
                     sizes="(min-width: 640px) 33vw, 100vw"
                   />
-                  <span className="absolute left-3 top-3 z-[3] rounded-full border border-white/25 bg-forest-deep/55 px-2.5 py-1 text-[0.58rem] font-bold uppercase tracking-[0.16em] text-gold-light backdrop-blur-sm">
+                  <span className="print-corners" aria-hidden="true" />
+                  <span className="absolute bottom-3 left-3 z-[6] rounded-full border border-white/25 bg-forest-deep/55 px-2.5 py-1 text-[0.58rem] font-bold uppercase tracking-[0.16em] text-gold-light backdrop-blur-sm">
                     {String(index + 1).padStart(2, '0')}
                   </span>
                 </div>
@@ -235,6 +239,10 @@ export default function AboutPage() {
             </div>
           </Reveal>
           <Reveal delay={0.08} className="glass-dark rounded-[1.6rem] p-5 sm:p-6">
+            <span className="about-letter-stamp" aria-hidden="true">
+              <em>GF</em>
+              <i>Est. 2010</i>
+            </span>
             <p className="flex items-start gap-3 text-sm text-cream/80">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[0.85rem] border border-gold/35 bg-gold/15 text-gold-light">
                 <MapPin size={18} aria-hidden="true" />

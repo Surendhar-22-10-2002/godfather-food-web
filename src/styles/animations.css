@@ -454,7 +454,17 @@
   .voucher-card,
   .voucher-card:hover,
   .pillar-row,
-  .pillar-row:hover {
+  .pillar-row:hover,
+  .about-value-card,
+  .about-value-card:hover,
+  .about-print,
+  .about-print:hover,
+  .contact-card,
+  .contact-card:hover,
+  .account-tab,
+  .account-tab:hover,
+  .account-tab::before,
+  .account-tab:hover::before {
     translate: none !important;
     transform: none !important;
     transition: none !important;

@@ -35,7 +35,10 @@ export default function OrderConfirmationPage() {
         <div className="ambient-gold pointer-events-none absolute -left-20 top-10 h-72 w-72 rounded-full opacity-60 blur-2xl" aria-hidden="true" />
         <div className="ambient-forest pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full opacity-40 blur-2xl" aria-hidden="true" />
         <div className="container-lux relative py-14 sm:py-24">
-        <div className="glass-light relative mx-auto flex max-w-2xl flex-col items-center overflow-hidden px-5 py-12 text-center sm:px-8">
+        <div className="confirm-void glass-light relative mx-auto flex max-w-2xl flex-col items-center overflow-hidden px-5 py-12 text-center sm:px-8">
+          <span className="confirm-void-stamp" aria-hidden="true">
+            Not confirmed
+          </span>
           <span className="relative flex h-16 w-16 items-center justify-center rounded-[1.25rem] border border-forest/15 bg-white/70 text-charcoal/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_14px_26px_-20px_rgba(37,37,31,0.5)]">
             <XCircle size={28} aria-hidden="true" />
           </span>
@@ -73,11 +76,17 @@ export default function OrderConfirmationPage() {
 
   return (
     <div className="bg-cream">
-      <section className="surface-forest relative overflow-hidden">
+      <section className="confirm-hero surface-forest relative overflow-hidden">
         <div className="grain-overlay pointer-events-none absolute inset-0 opacity-30" aria-hidden="true" />
         <div className="app-promo-glow pointer-events-none absolute -right-20 top-1/2 h-[420px] w-[420px] -translate-y-1/2 rounded-full opacity-70 blur-2xl" aria-hidden="true" />
         <div className="pointer-events-none absolute -left-20 -top-24 h-64 w-64 rounded-full border border-gold/15" aria-hidden="true" />
-        <div className="container-lux relative py-16">
+        <div className="confirm-seal hidden lg:block" aria-hidden="true">
+          <span className="confirm-seal-ring">
+            <em>GF</em>
+            <i>Confirmed</i>
+          </span>
+        </div>
+        <div className="container-lux relative z-[3] py-16">
           <span className="inline-flex items-center gap-2 rounded-full border border-gold-light/70 bg-gradient-to-b from-gold-light to-gold px-4 py-1.5 text-[0.68rem] font-extrabold uppercase tracking-[0.16em] text-charcoal shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_14px_24px_-16px_rgba(0,0,0,0.6)]">
             <CheckCircle2 size={14} aria-hidden="true" />
             Order confirmed
@@ -98,7 +107,11 @@ export default function OrderConfirmationPage() {
         <div className="ambient-forest pointer-events-none absolute -right-24 bottom-10 h-96 w-96 rounded-full opacity-40 blur-2xl" aria-hidden="true" />
       <div className="container-lux relative grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-6">
-          <section className="glass-light rounded-[1.6rem] p-5 sm:p-6" aria-labelledby="confirmed-items">
+          <section className="confirm-ticket glass-light rounded-[1.6rem] p-5 sm:p-6" aria-labelledby="confirmed-items">
+            <div className="confirm-ticket-strip" aria-hidden="true">
+              <span>Order ticket</span>
+              <span>Confirmed · {lines.length} {lines.length === 1 ? 'line' : 'lines'}</span>
+            </div>
             <h2 id="confirmed-items" className="text-3xl text-forest">Your order</h2>
             <div className="rule-gold mt-3.5" aria-hidden="true" />
             <ul className="mt-4 divide-y divide-forest/10 border-y border-forest/10">
@@ -145,7 +158,7 @@ export default function OrderConfirmationPage() {
         </div>
 
         <aside className="space-y-5">
-          <section className="info-card relative overflow-hidden p-5 sm:p-6">
+          <section className="confirm-label info-card relative overflow-hidden p-5 sm:p-6">
             <div className="ambient-gold pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full opacity-70 blur-2xl" aria-hidden="true" />
             <h2 className="relative text-2xl text-forest">{orderType === 'delivery' ? 'Delivery details' : 'Collection details'}</h2>
             <div className="rule-gold relative mt-3" aria-hidden="true" />
@@ -190,6 +203,7 @@ export default function OrderConfirmationPage() {
             <p className="relative mt-4 rounded-[0.9rem] border border-forest/10 bg-cream/70 px-3.5 py-2.5 text-xs leading-relaxed text-charcoal/60">
               Payment method: {submitted?.paymentMethod === 'cash' ? 'Cash on delivery / collection' : 'Card'}.
             </p>
+            <div className="confirm-barcode" aria-hidden="true" />
           </section>
 
           <div className="flex flex-col gap-3">

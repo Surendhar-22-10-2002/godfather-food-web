@@ -251,7 +251,7 @@ export default function CheckoutPage() {
         <div className="ambient-gold pointer-events-none absolute -left-20 top-10 h-72 w-72 rounded-full opacity-60 blur-2xl" aria-hidden="true" />
         <div className="ambient-forest pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full opacity-50 blur-2xl" aria-hidden="true" />
         <div className="container-lux relative py-16 sm:py-24">
-          <div className="glass-light relative mx-auto flex max-w-lg flex-col items-center overflow-hidden px-5 py-12 text-center sm:px-6 sm:py-14">
+          <div className="checkout-void glass-light relative mx-auto flex max-w-lg flex-col items-center overflow-hidden px-5 py-12 text-center sm:px-6 sm:py-14">
             <span className="relative flex h-16 w-16 items-center justify-center rounded-[1.25rem] border border-gold/45 bg-gradient-to-b from-gold-light/80 to-gold/35 text-gold-deep shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_16px_28px_-18px_rgba(168,134,75,0.7)]">
               <ShoppingBag size={26} aria-hidden="true" />
             </span>
@@ -402,7 +402,10 @@ export default function CheckoutPage() {
         <div className="grain-overlay pointer-events-none absolute inset-0 opacity-30" aria-hidden="true" />
         <div className="app-promo-glow pointer-events-none absolute -right-20 top-1/2 h-[420px] w-[420px] -translate-y-1/2 rounded-full opacity-70 blur-2xl" aria-hidden="true" />
         <div className="pointer-events-none absolute -left-20 -top-24 h-64 w-64 rounded-full border border-gold/15" aria-hidden="true" />
-        <div className="container-lux relative pb-5 pt-4 sm:py-14">
+        <span className="checkout-hero-mark hidden lg:block" aria-hidden="true">
+          01 — 05
+        </span>
+        <div className="container-lux relative z-[2] pb-5 pt-4 sm:py-14">
           <span className="eyebrow eyebrow-light">Secure checkout</span>
           <h1 className="mt-2.5 text-balance text-[2rem] leading-[0.95] text-cream-light sm:mt-4 sm:text-5xl">Almost at the table.</h1>
           <p className="mt-2.5 max-w-xl text-[0.82rem] leading-relaxed text-cream/65 sm:mt-4 sm:text-sm">
@@ -455,7 +458,7 @@ export default function CheckoutPage() {
         </div>
 
         {/* Tablet / desktop pill stepper */}
-        <ol className="no-scrollbar mb-8 hidden gap-2 overflow-x-auto pb-1 sm:flex" aria-label="Checkout progress">
+        <ol className="checkout-steps no-scrollbar mb-8 hidden gap-2 overflow-x-auto pb-1 sm:flex" aria-label="Checkout progress">
           {steps.map((step, index) => {
             const state = index < stepIndex ? 'done' : index === stepIndex ? 'current' : 'upcoming';
             return (
@@ -502,7 +505,7 @@ export default function CheckoutPage() {
           noValidate
           className="grid items-start gap-7 sm:gap-8 lg:grid-cols-[minmax(0,1fr)_360px]"
         >
-          <div className="glass-light min-w-0 rounded-[1.6rem] p-4 sm:p-7">
+          <div className="checkout-sheet glass-light min-w-0 rounded-[1.6rem] p-4 sm:p-7">
             {/* Step 1: order type */}
             {currentStep.id === 'type' && (
               <div>
@@ -958,7 +961,8 @@ export default function CheckoutPage() {
 
           {/* Order summary sidebar */}
           <aside className="lg:sticky lg:top-[calc(var(--header-height)+1.25rem)]">
-            <div className="glass-light rounded-[1.6rem] p-5 sm:p-6">
+            <div className="checkout-bill glass-light rounded-[1.6rem] p-5 sm:p-6">
+              <p className="checkout-bill-tag" aria-hidden="true">Order estimate</p>
               <h2 className="text-2xl text-forest">Order summary</h2>
               <div className="rule-gold mt-3" aria-hidden="true" />
               <ul className="mt-4 max-h-56 space-y-2.5 overflow-y-auto pr-1 text-sm scroll-thin">
@@ -1015,7 +1019,7 @@ export default function CheckoutPage() {
         </div>
 
         {/* Fixed mobile action bar: always shows the live total */}
-        <div className="safe-bottom-gap fixed inset-x-0 bottom-0 z-40 border-t border-forest/10 bg-cream-light/95 px-5 pt-3 shadow-[0_-12px_30px_-22px_rgba(7,81,61,0.45)] backdrop-blur-md sm:hidden">
+        <div className="checkout-mobile-bar safe-bottom-gap fixed inset-x-0 bottom-0 z-40 border-t border-forest/10 bg-cream-light/95 px-5 pt-3 shadow-[0_-12px_30px_-22px_rgba(7,81,61,0.45)] backdrop-blur-md sm:hidden">
           <div className="mx-auto flex max-w-lg items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="text-[0.62rem] font-bold uppercase tracking-[0.16em] text-charcoal/50">

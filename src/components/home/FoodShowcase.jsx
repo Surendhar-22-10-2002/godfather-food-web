@@ -76,6 +76,12 @@ export function FoodShowcase() {
               perspective={1400}
               className="surface-forest showcase-stage relative h-full min-h-[440px] rounded-[1.8rem] border border-gold/25 shadow-[0_44px_80px_-44px_rgba(7,81,61,0.75)] sm:rounded-[2rem] lg:min-h-[560px]"
             >
+              {/* Viewfinder bracket signature framing the stage */}
+              <span className="vf-corner vf-tl" aria-hidden="true" />
+              <span className="vf-corner vf-tr" aria-hidden="true" />
+              <span className="vf-corner vf-bl" aria-hidden="true" />
+              <span className="vf-corner vf-br" aria-hidden="true" />
+
               {/* Clipped lighting / plate layer stays flat behind the 3D content */}
               <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]" aria-hidden="true">
                 <div className="grain-overlay absolute inset-0 opacity-25" />

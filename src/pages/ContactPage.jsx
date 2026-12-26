@@ -53,7 +53,10 @@ export default function ContactPage() {
         <div className="app-promo-glow pointer-events-none absolute -right-24 top-1/2 h-[460px] w-[460px] -translate-y-1/2 rounded-full opacity-70 blur-2xl" aria-hidden="true" />
         <div className="pointer-events-none absolute -right-20 top-8 h-[320px] w-[320px] rounded-full border border-gold/15" aria-hidden="true" />
         <div className="pointer-events-none absolute -left-24 -top-20 h-72 w-72 rounded-full border border-gold/10" aria-hidden="true" />
-        <div className="container-lux relative py-14 sm:py-16 lg:py-20">
+        <span className="contact-hero-watermark hidden lg:block" aria-hidden="true">
+          01377 272 632
+        </span>
+        <div className="container-lux relative z-[2] py-14 sm:py-16 lg:py-20">
           <div className="animate-fade-up">
           <span className="eyebrow eyebrow-light">Get in touch</span>
           <h1 className="mt-4 max-w-3xl text-balance text-[clamp(2.5rem,10.6vw,3.25rem)] leading-[0.96] text-cream-light sm:mt-5 sm:text-6xl sm:leading-[0.94] lg:text-7xl">
@@ -80,7 +83,7 @@ export default function ContactPage() {
 
       <div className="container-lux relative py-14 sm:py-16 lg:py-20">
         <Stagger className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 lg:gap-6" stagger={0.085} amount={0.1}>
-          <StaggerItem as="article" y={16} className="info-card info-card-interactive group flex flex-col p-5 sm:p-7">
+          <StaggerItem as="article" y={16} data-tab="01 · Call" className="contact-card group flex flex-col p-5 pt-7 sm:p-7 sm:pt-8">
             <span className="flex h-12 w-12 items-center justify-center rounded-[1rem] border border-white/15 bg-gradient-to-b from-forest-soft to-forest-deep text-gold-light shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_14px_24px_-14px_rgba(7,81,61,0.8)]">
               <Phone size={20} aria-hidden="true" />
             </span>
@@ -97,7 +100,7 @@ export default function ContactPage() {
             <p className="mt-auto pt-3 text-xs text-charcoal/55">Online: {site.website}</p>
           </StaggerItem>
 
-          <StaggerItem as="article" y={16} className="info-card info-card-interactive group flex flex-col p-5 sm:p-7">
+          <StaggerItem as="article" y={16} data-tab="02 · Visit" className="contact-card group flex flex-col p-5 pt-7 sm:p-7 sm:pt-8">
             <span className="flex h-12 w-12 items-center justify-center rounded-[1rem] border border-gold/40 bg-gradient-to-b from-gold-light to-gold text-charcoal shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_14px_24px_-14px_rgba(168,134,75,0.8)]">
               <MapPin size={20} aria-hidden="true" />
             </span>
@@ -133,7 +136,8 @@ export default function ContactPage() {
           <StaggerItem
             as="article"
             y={16}
-            className="info-card info-card-interactive group flex flex-col p-5 sm:col-span-2 sm:p-7 lg:col-span-1"
+            data-tab="03 · Hours"
+            className="contact-card group flex flex-col p-5 pt-7 sm:col-span-2 sm:p-7 sm:pt-8 lg:col-span-1"
           >
             <div className="flex items-center justify-between gap-3">
               <span className="flex h-12 w-12 items-center justify-center rounded-[1rem] border border-gold/35 bg-gold/15 text-gold-deep shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]">
@@ -165,7 +169,7 @@ export default function ContactPage() {
         <div className="mt-10 grid gap-5 sm:mt-14 sm:gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10">
           <Reveal
             as="section"
-            className="info-card relative overflow-hidden p-5 sm:rounded-[1.8rem] sm:p-8"
+            className="contact-ratecard relative overflow-hidden p-5 sm:rounded-[1.8rem] sm:p-8"
             aria-labelledby="delivery-charges-heading"
           >
             <div className="ambient-gold pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full opacity-70 blur-2xl" aria-hidden="true" />
@@ -180,10 +184,7 @@ export default function ContactPage() {
             />
             <ul className="relative mt-6 space-y-2 sm:mt-7">
               {deliveryAreas.map((area) => (
-                <li
-                  key={area.id}
-                  className="card-lift flex items-center justify-between gap-4 rounded-[1.05rem] border border-forest/10 bg-cream/70 px-3.5 py-2.5 hover:border-gold/55 hover:bg-white/80 sm:px-4"
-                >
+                <li key={area.id} className="contact-rate-row">
                   <span className="flex min-w-0 items-center gap-2.5 text-sm font-semibold leading-snug text-forest">
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gold/15 text-gold-deep">
                       <Truck size={15} aria-hidden="true" />
@@ -204,7 +205,7 @@ export default function ContactPage() {
 
           <Reveal delay={0.08} className="space-y-5 sm:space-y-6">
             <section
-              className="relative overflow-hidden rounded-[1.5rem] border border-gold/40 bg-gradient-to-br from-gold/20 via-gold/10 to-cream-light p-5 shadow-[var(--shadow-gold)] sm:rounded-[1.8rem] sm:p-8"
+              className="allergen-label relative overflow-hidden rounded-[1.5rem] border border-gold/40 bg-gradient-to-br from-gold/20 via-gold/10 to-cream-light p-5 shadow-[var(--shadow-gold)] sm:rounded-[1.8rem] sm:p-8"
               aria-labelledby="allergen-heading"
             >
               <div className="grain-overlay pointer-events-none absolute inset-0 opacity-25" aria-hidden="true" />
@@ -225,14 +226,20 @@ export default function ContactPage() {
               </p>
             </section>
 
-            <section className="info-card relative overflow-hidden p-5 sm:rounded-[1.8rem] sm:p-8" aria-labelledby="ordering-help-heading">
-              <div className="ambient-forest pointer-events-none absolute -bottom-20 -left-16 h-56 w-56 rounded-full opacity-60 blur-2xl" aria-hidden="true" />
+            <section
+              data-tab="04 · Online"
+              className="contact-card relative p-5 pt-7 sm:rounded-[1.8rem] sm:p-8 sm:pt-9"
+              aria-labelledby="ordering-help-heading"
+            >
+              <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]" aria-hidden="true">
+                <span className="ambient-forest absolute -bottom-20 -left-16 block h-56 w-56 rounded-full opacity-60 blur-2xl" />
+              </span>
               <p className="relative text-[0.64rem] font-bold uppercase tracking-[0.2em] text-gold-deep">Before you order</p>
               <h2 id="ordering-help-heading" className="relative mt-1.5 text-[1.9rem] leading-[1.05] text-forest sm:text-3xl">
                 Ordering online
               </h2>
               <div className="rule-gold relative mt-4" aria-hidden="true" />
-              <ul className="relative mt-4 space-y-3.5 text-sm leading-relaxed text-charcoal/70">
+              <ul className="contact-timeline relative mt-4 space-y-3.5 text-sm leading-relaxed text-charcoal/70">
                 <li className="flex items-start gap-3">
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[0.7rem] border border-gold/30 bg-gold/12 text-gold-deep">
                     <UtensilsCrossed size={15} aria-hidden="true" />

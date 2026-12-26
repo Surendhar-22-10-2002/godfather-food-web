@@ -24,7 +24,7 @@ const pillars = [
 
 export function StoryStrip() {
   return (
-    <section className="relative overflow-hidden bg-cream py-14 sm:py-20 lg:py-24" aria-labelledby="our-kitchen-heading">
+    <section className="story-signature relative overflow-hidden bg-cream py-14 sm:py-20 lg:py-24" aria-labelledby="our-kitchen-heading">
       {/* Ambient light pools keep the cream canvas from reading flat */}
       <div className="ambient-gold pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full opacity-60 blur-2xl" aria-hidden="true" />
       <div className="ambient-forest pointer-events-none absolute -right-20 bottom-0 h-80 w-80 rounded-full opacity-50 blur-2xl" aria-hidden="true" />
@@ -79,10 +79,10 @@ export function StoryStrip() {
           />
 
           <Stagger className="mt-7 space-y-3 sm:mt-8" stagger={0.09} amount={0.2}>
-            {pillars.map((pillar) => {
+            {pillars.map((pillar, index) => {
               const Icon = pillar.icon;
               return (
-                <StaggerItem key={pillar.title} className="pillar-row" y={12}>
+                <StaggerItem key={pillar.title} className="pillar-row pillar-step" y={12}>
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[0.95rem] border border-white/15 bg-gradient-to-b from-forest-soft to-forest-deep text-gold-light shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_10px_18px_-12px_rgba(7,81,61,0.8)]">
                     <Icon size={18} aria-hidden="true" />
                   </span>
@@ -90,6 +90,9 @@ export function StoryStrip() {
                     <h3 className="font-display text-[1.35rem] font-semibold leading-tight text-forest sm:text-[1.5rem]">{pillar.title}</h3>
                     <p className="mt-1 text-sm leading-relaxed text-charcoal/65">{pillar.text}</p>
                   </div>
+                  <span className="pillar-step-num" aria-hidden="true">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
                 </StaggerItem>
               );
             })}

@@ -74,7 +74,7 @@ function QuickLink({ icon: Icon, title, subtitle, target }) {
     <button
       type="button"
       onClick={() => scrollToId(target)}
-      className="card-lift group flex min-h-[68px] min-w-0 items-center gap-3 rounded-[1.2rem] border border-forest/10 bg-cream-light px-3.5 py-3 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_12px_28px_-24px_rgba(37,37,31,0.55)] hover:border-gold/55 hover:shadow-[0_24px_40px_-28px_rgba(7,81,61,0.5)] active:scale-[0.98]"
+      className="account-tab group flex min-h-[68px] min-w-0 items-center gap-3 rounded-[0.7rem] border border-forest/10 bg-cream-light px-3.5 py-3 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_12px_28px_-24px_rgba(37,37,31,0.55)] hover:border-gold/55 hover:shadow-[0_24px_40px_-28px_rgba(7,81,61,0.5)] active:scale-[0.98]"
     >
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[0.8rem] border border-white/15 bg-gradient-to-b from-forest-soft to-forest-deep text-gold-light shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
         <Icon size={18} aria-hidden="true" />
@@ -157,6 +157,12 @@ export default function AccountPage() {
         <div className="app-promo-glow pointer-events-none absolute -right-16 top-1/2 h-80 w-80 -translate-y-1/2 rounded-full opacity-70 blur-2xl" aria-hidden="true" />
         <div className="pointer-events-none absolute -left-16 -top-20 h-56 w-56 rounded-full border border-gold/15" aria-hidden="true" />
         <div className="container-lux relative pb-6 pt-5 sm:pb-9 sm:pt-8">
+          <div className="account-hero-card pointer-events-none hidden xl:block" aria-hidden="true">
+            <span className="account-hero-chip" />
+            <em>GF</em>
+            <p>The Godfather Food</p>
+            <i>Device local · 25 Mill Street</i>
+          </div>
           <span className="eyebrow eyebrow-light">Your account</span>
           <h1 className="mt-3 font-display text-[2.2rem] font-semibold leading-[0.95] text-cream-light sm:text-5xl">
             Account
@@ -175,8 +181,9 @@ export default function AccountPage() {
           {/* Profile / Sign in */}
           <section
             aria-labelledby="account-profile-heading"
-            className="glass-light relative overflow-hidden rounded-[1.7rem] p-4 sm:p-6"
+            className="account-pass glass-light relative overflow-hidden rounded-[1.7rem] p-4 sm:p-6"
           >
+            <span className="account-pass-ornament" aria-hidden="true" />
             <div className="flex items-start justify-between gap-3">
               <h2 id="account-profile-heading" className="sr-only">
                 Customer profile
@@ -371,7 +378,7 @@ export default function AccountPage() {
           <section
             id="account-orders"
             aria-labelledby="account-orders-heading"
-            className="info-card info-card-interactive scroll-mt-[calc(var(--header-height)+1rem)] p-4 sm:p-6"
+            className="account-section info-card-interactive scroll-mt-[calc(var(--header-height)+1rem)] p-4 sm:p-6"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -402,7 +409,7 @@ export default function AccountPage() {
           <section
             id="account-delivery"
             aria-labelledby="account-delivery-heading"
-            className="info-card info-card-interactive scroll-mt-[calc(var(--header-height)+1rem)] p-4 sm:p-6"
+            className="account-section info-card-interactive scroll-mt-[calc(var(--header-height)+1rem)] p-4 sm:p-6"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -464,7 +471,7 @@ export default function AccountPage() {
           <section
             id="account-contact"
             aria-labelledby="account-contact-heading"
-            className="info-card info-card-interactive scroll-mt-[calc(var(--header-height)+1rem)] p-4 sm:p-6"
+            className="account-section info-card-interactive scroll-mt-[calc(var(--header-height)+1rem)] p-4 sm:p-6"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -530,7 +537,7 @@ export default function AccountPage() {
           <section
             id="account-terms"
             aria-labelledby="account-terms-heading"
-            className="info-card info-card-interactive scroll-mt-[calc(var(--header-height)+1rem)] p-4 sm:p-6"
+            className="account-section info-card-interactive scroll-mt-[calc(var(--header-height)+1rem)] p-4 sm:p-6"
           >
             <div className="flex items-start justify-between gap-3">
               <div>

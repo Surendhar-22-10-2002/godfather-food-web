@@ -83,9 +83,12 @@ const MenuCategorySection = memo(function MenuCategorySection({ cat, items, prio
       aria-labelledby={`cat-${cat.id}`}
       style={active ? undefined : { minHeight: estimateGridHeight(items.length, isSm, isXl) + 150 }}
     >
-      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div className="menu-chapter-head mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <span className="menu-chapter-ghost" aria-hidden="true">
+          {String(cat.range[0]).padStart(2, '0')}
+        </span>
         <div className="flex items-end gap-3.5">
-          <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-[0.95rem] border border-gold/35 bg-gold/12 font-display text-[1.25rem] font-semibold leading-none text-gold-deep shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] sm:flex">
+          <span className="menu-chapter-num font-display text-[1.25rem] font-semibold leading-none" aria-hidden="true">
             {String(cat.range[0]).padStart(2, '0')}
           </span>
           <div>
@@ -353,7 +356,10 @@ export default function MenuPage() {
           className="pointer-events-none absolute right-[12%] top-8 hidden h-2 w-2 rounded-full bg-gold/70 shadow-[0_0_18px_6px_rgba(200,166,107,0.35)] lg:block"
           aria-hidden="true"
         />
-        <div className="container-lux relative pb-5 pt-4 sm:py-16 lg:py-20">
+        <span className="menu-hero-ghost hidden lg:block" aria-hidden="true">
+          {menuItems.length}
+        </span>
+        <div className="container-lux relative z-[2] pb-5 pt-4 sm:py-16 lg:py-20">
           <div className="animate-fade-up">
           <span className="eyebrow eyebrow-light">
             {compactSearch ? `Explore · ${menuItems.length} dishes` : `Full menu · ${menuItems.length} dishes · ${categories.length} categories`}

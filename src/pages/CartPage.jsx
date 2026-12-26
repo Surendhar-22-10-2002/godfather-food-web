@@ -54,7 +54,7 @@ export default function CartPage() {
 
   return (
     <div className="bg-cream">
-      <section className="surface-forest relative overflow-hidden rounded-b-[1.9rem] lg:rounded-none">
+      <section className="cart-header surface-forest relative overflow-hidden rounded-b-[1.9rem] lg:rounded-none">
         <div className="grain-overlay pointer-events-none absolute inset-0 opacity-30" aria-hidden="true" />
         <div className="app-promo-glow pointer-events-none absolute -right-20 top-1/2 h-[380px] w-[380px] -translate-y-1/2 rounded-full opacity-70 blur-2xl" aria-hidden="true" />
         <div className="pointer-events-none absolute -left-20 -top-24 h-64 w-64 rounded-full border border-gold/15" aria-hidden="true" />
@@ -78,7 +78,7 @@ export default function CartPage() {
         }`}
       >
         {isEmpty ? (
-          <div className="glass-light relative mx-auto flex max-w-lg flex-col items-center overflow-hidden px-5 py-12 text-center sm:px-6 sm:py-14">
+          <div className="cart-empty-slip glass-light relative mx-auto flex max-w-lg flex-col items-center overflow-hidden px-5 py-12 text-center sm:px-6 sm:py-14">
             <div className="ambient-gold pointer-events-none absolute -top-20 left-1/2 h-56 w-56 -translate-x-1/2 rounded-full opacity-70 blur-2xl" aria-hidden="true" />
             <span className="relative flex h-16 w-16 items-center justify-center rounded-[1.25rem] border border-gold/45 bg-gradient-to-b from-gold-light/80 to-gold/35 text-gold-deep shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_16px_28px_-18px_rgba(168,134,75,0.7)]">
               <ShoppingBag size={26} aria-hidden="true" />
@@ -100,7 +100,11 @@ export default function CartPage() {
         ) : (
           <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-8">
             <div className="min-w-0">
-              <div className="info-card relative overflow-hidden p-4 sm:p-6">
+              <div className="cart-docket relative overflow-hidden p-4 sm:p-6">
+                <div className="cart-docket-strip" aria-hidden="true">
+                  <span>Order docket</span>
+                  <span>Kitchen copy</span>
+                </div>
                 <div className="flex items-center justify-between gap-2 border-b border-forest/10 pb-3 min-[360px]:gap-4">
                   <div className="min-w-0">
                     <h2 className="font-display text-[1.6rem] font-semibold leading-none text-forest min-[360px]:text-[1.9rem] sm:text-3xl">
@@ -138,7 +142,11 @@ export default function CartPage() {
             </div>
 
             <aside className="lg:sticky lg:top-[calc(var(--header-height)+1.25rem)]">
-              <div className="glass-light rounded-[1.6rem] p-4 sm:p-6">
+              <div className="cart-receipt glass-light rounded-[1.6rem] p-4 sm:p-6">
+                <div className="cart-receipt-tag" aria-hidden="true">
+                  <span>Guest check</span>
+                  <span>{lines.length} {lines.length === 1 ? 'line' : 'lines'}</span>
+                </div>
                 <h2 className="font-display text-[1.9rem] font-semibold leading-none text-forest sm:text-3xl">Order summary</h2>
                 <div className="rule-gold mt-3.5" aria-hidden="true" />
                 <dl className="mt-4 space-y-3 text-sm">

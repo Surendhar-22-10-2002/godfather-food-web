@@ -16,9 +16,12 @@ export function CategoryShowcase() {
   }, {});
 
   return (
-    <section className="relative overflow-hidden bg-cream py-14 sm:py-20 lg:py-24" aria-labelledby="menu-categories-heading">
+    <section className="section-ledger relative overflow-hidden bg-cream py-14 sm:py-20 lg:py-24" aria-labelledby="menu-categories-heading">
       <div className="ambient-gold pointer-events-none absolute -left-24 top-16 h-80 w-80 rounded-full opacity-60 blur-2xl" aria-hidden="true" />
       <div className="ambient-forest pointer-events-none absolute -right-24 bottom-10 h-96 w-96 rounded-full opacity-50 blur-2xl" aria-hidden="true" />
+      <span className="section-ledger-index pointer-events-none absolute right-6 top-6 hidden select-none lg:inline-flex xl:right-10" aria-hidden="true">
+        Menu ledger · {Object.keys(categoryMap).length} categories
+      </span>
 
       <div className="container-lux relative">
         <Reveal>

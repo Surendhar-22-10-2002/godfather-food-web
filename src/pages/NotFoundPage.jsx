@@ -17,7 +17,11 @@ export default function NotFoundPage() {
       <div className="pointer-events-none absolute -right-24 top-10 h-[380px] w-[380px] rounded-full border border-gold/15" aria-hidden="true" />
       <div className="pointer-events-none absolute -left-24 bottom-0 h-[280px] w-[280px] rounded-full border border-gold/10" aria-hidden="true" />
       <div className="pointer-events-none absolute left-[22%] top-14 hidden h-2 w-2 rounded-full bg-gold/70 shadow-[0_0_18px_6px_rgba(200,166,107,0.35)] lg:block" aria-hidden="true" />
-      <div className="container-lux relative py-16 text-center sm:py-20">
+      <div className="notfound-plate" aria-hidden="true" />
+      <span className="notfound-edge hidden xl:block" aria-hidden="true">
+        Error 404 · Off the menu
+      </span>
+      <div className="container-lux relative z-10 py-16 text-center sm:py-20">
         <p className="bg-gradient-to-b from-gold-light via-gold to-gold-deep bg-clip-text font-display text-[7rem] font-semibold leading-none text-transparent drop-shadow-[0_18px_28px_rgba(0,0,0,0.35)] sm:text-[10rem]">404</p>
         <span className="eyebrow eyebrow-light justify-center">Page not found</span>
         <h1 className="mx-auto mt-5 max-w-2xl text-balance text-4xl leading-[0.98] text-cream-light sm:text-5xl">
