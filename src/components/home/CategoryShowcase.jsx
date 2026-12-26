@@ -3,7 +3,6 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { SectionHeading } from '../ui/SectionHeading';
 import { SmartImage } from '../ui/SmartImage';
 import { Reveal, Stagger, StaggerItem } from '../ui/Reveal';
-import { TiltCard } from '../ui/TiltCard';
 import { categoryMap } from '../../features/menu/data/categories';
 import { menuItems } from '../../features/menu/data/menuData';
 
@@ -56,14 +55,9 @@ export function CategoryShowcase() {
                 className={`h-full ${isLead ? 'sm:col-span-2 lg:row-span-2' : ''}`}
                 y={16}
               >
-                <TiltCard
-                  as={Link}
+                <Link
                   to={`/menu?category=${category.id}`}
-                  max={isLead ? 4 : 5.5}
-                  perspective={1200}
-                  className={`icon-hover group relative flex h-full flex-col rounded-[1.45rem] border border-forest/10 bg-cream-light p-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_20px_40px_-30px_rgba(7,81,61,0.55)] transition-[border-color,box-shadow] duration-500 ease-[var(--ease-lux)] hover:border-gold/55 hover:shadow-[0_38px_66px_-32px_rgba(7,81,61,0.65)] active:scale-[0.985] sm:rounded-[1.6rem] sm:p-2.5 ${
-                    isLead ? '' : ''
-                  }`}
+                  className="icon-hover group relative flex h-full flex-col rounded-[1.45rem] border border-forest/10 bg-cream-light p-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_20px_40px_-30px_rgba(7,81,61,0.55)] transition-[border-color,box-shadow] duration-500 ease-[var(--ease-lux)] hover:border-gold/55 hover:shadow-[0_38px_66px_-32px_rgba(7,81,61,0.65)] active:scale-[0.985] sm:rounded-[1.6rem] sm:p-2.5"
                 >
                   {/* Clipped flat media layer keeps the rounded crop while the content pops in Z */}
                   <div
@@ -86,8 +80,8 @@ export function CategoryShowcase() {
                     </span>
                   </div>
 
-                  {/* Editorial footer: dimensional text block that sits above the media plane */}
-                  <div className="depth-1 flex shrink-0 items-end justify-between gap-3 px-2 pb-2 pt-3 sm:px-2.5 sm:pb-2.5 sm:pt-3.5">
+                  {/* Editorial footer */}
+                  <div className="flex shrink-0 items-end justify-between gap-3 px-2 pb-2 pt-3 sm:px-2.5 sm:pb-2.5 sm:pt-3.5">
                     <div className="min-w-0">
                       <p className="text-[0.6rem] font-bold uppercase tracking-[0.18em] text-gold-deep">
                         {count} {count === 1 ? 'dish' : 'dishes'}
@@ -115,7 +109,7 @@ export function CategoryShowcase() {
                     className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-transparent transition duration-500 group-hover:ring-gold/30"
                     aria-hidden="true"
                   />
-                </TiltCard>
+                </Link>
               </StaggerItem>
             );
           })}
