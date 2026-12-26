@@ -289,6 +289,12 @@
   100% { stroke-dashoffset: 0; stroke-opacity: 1; }
 }
 
+@keyframes offer-sheen {
+  0% { opacity: 0; transform: skewX(-18deg) translateX(0); }
+  22% { opacity: 1; }
+  100% { opacity: 0; transform: skewX(-18deg) translateX(560%); }
+}
+
 /* ------------------------------------------------------------------
    Route View Transitions
    Persistent chrome (header, mobile dock, floating cart) gets its own
@@ -391,7 +397,8 @@
   .cart-bag-arrive,
   .cart-bag-glow,
   .skeleton,
-  .smart-image-skeleton::before {
+  .smart-image-skeleton::before,
+  .offer-ticket-media::after {
     animation: none !important;
   }
 

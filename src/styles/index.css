@@ -1064,6 +1064,101 @@
       0 3px 8px -4px rgba(37, 37, 31, 0.14);
   }
 
+  /* Offers-page deal ticket: flush media, a perforated stub with edge
+     notches carrying the price, a numbered folio, and a soft gold sheen
+     that sweeps the photo on hover (no tilt — that stays on other cards). */
+  .offer-ticket {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      0 22px 44px -32px rgba(37, 37, 31, 0.5),
+      0 3px 8px -4px rgba(37, 37, 31, 0.12);
+  }
+
+  .offer-ticket-media {
+    border-radius: calc(1.6rem - 1px) calc(1.6rem - 1px) 0 0;
+    background: var(--color-forest-deep);
+  }
+
+  .offer-ticket-media::after {
+    content: '';
+    position: absolute;
+    top: -12%;
+    bottom: -12%;
+    left: -34%;
+    width: 24%;
+    z-index: 2;
+    background: linear-gradient(100deg, transparent 0%, rgba(255, 241, 214, 0.24) 50%, transparent 100%);
+    transform: skewX(-18deg);
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  @media (hover: hover) {
+    .offer-ticket:hover .offer-ticket-media::after {
+      animation: offer-sheen 0.95s var(--ease-lux);
+    }
+  }
+
+  .offer-ticket-tag {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.32rem;
+    padding: 0.24rem 0.55rem 0.26rem;
+    border-radius: 0.6rem;
+    border: 1px solid rgba(200, 166, 107, 0.55);
+    background: rgba(4, 57, 43, 0.72);
+    line-height: 1;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+
+  .offer-ticket-tag-label {
+    font-family: var(--font-sans);
+    font-size: 0.52rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-gold-light);
+  }
+
+  .offer-ticket-tag-num {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-style: italic;
+    font-weight: 600;
+    color: var(--color-gold-light);
+  }
+
+  .offer-ticket-stub {
+    height: 1px;
+  }
+
+  .offer-ticket-stub::before {
+    content: '';
+    position: absolute;
+    left: 0.9rem;
+    right: 0.9rem;
+    top: 0;
+    border-top: 1px dashed rgba(200, 166, 107, 0.55);
+  }
+
+  .offer-ticket-stub::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -9px;
+    right: -9px;
+    height: 17px;
+    background:
+      radial-gradient(circle 8.5px at 8.5px 8.5px, var(--color-cream) 0 98%, transparent 100%),
+      radial-gradient(circle 8.5px at calc(100% - 8.5px) 8.5px, var(--color-cream) 0 98%, transparent 100%);
+    transform: translateY(-50%);
+    pointer-events: none;
+    z-index: 2;
+  }
+
   /* Feature / story pillar rows — frosted strips with a floating icon tile. */
   .pillar-row {
     position: relative;

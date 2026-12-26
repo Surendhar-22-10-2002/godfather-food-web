@@ -16,50 +16,59 @@ import { rewards } from '../features/cart/rewards';
 import { formatPrice } from '../features/menu/menuSelectors';
 
 function OfferCard({ offer, onBuild }) {
+  const folio = String(offer.number).padStart(2, '0');
   return (
     <article
       id={offer.id}
-      className="menu-section-anchor offer-card group relative flex h-full flex-col p-2 transition-[border-color,box-shadow] duration-300 ease-[var(--ease-lux)] hover:border-gold/70 hover:shadow-[0_30px_50px_-32px_rgba(7,81,61,0.55)] sm:p-2.5"
+      className="menu-section-anchor offer-card offer-ticket group relative flex h-full flex-col transition-[border-color,box-shadow] duration-300 ease-[var(--ease-lux)] hover:border-gold/70 hover:shadow-[0_30px_50px_-32px_rgba(7,81,61,0.55)]"
     >
-      <div className="relative">
-        <div className="relative flex aspect-[16/9] items-center justify-center overflow-hidden rounded-[1rem] border border-gold/20 bg-forest-deep sm:rounded-[1.1rem]">
-          <div
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(circle at 50% 46%, rgba(200,166,107,0.3) 0%, rgba(13,106,82,0.26) 44%, rgba(4,57,43,0) 72%)',
-            }}
-            aria-hidden="true"
-          />
-          <div
-            className="pointer-events-none absolute left-1/2 top-1/2 aspect-square h-[82%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-gold/20"
-            aria-hidden="true"
-          />
-          <SmartImage
-            src={offer.image}
-            alt=""
-            className="relative h-full w-full p-3"
-            imgClassName="showcase-cutout transition-transform duration-700 ease-[var(--ease-lux)] group-hover:scale-[1.05]"
-            transparent
-            fit="contain"
-            sizes="(min-width: 1024px) 340px, (min-width: 768px) 50vw, 100vw"
-          />
-          <div
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-forest-deep/60 via-transparent to-transparent"
-            aria-hidden="true"
-          />
-          <span className="badge badge-new absolute left-2.5 top-2.5">
-            Offer {offer.number}
-          </span>
-        </div>
-        <span className="price-chip absolute -bottom-3 right-3 z-20 px-3 py-1.5 font-display text-[1.3rem] font-semibold leading-none sm:text-[1.45rem]">
+      <div className="offer-ticket-media relative aspect-[16/9] w-full shrink-0 overflow-hidden">
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 46%, rgba(200,166,107,0.3) 0%, rgba(13,106,82,0.26) 44%, rgba(4,57,43,0) 72%)',
+          }}
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute left-1/2 top-1/2 aspect-square h-[82%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-gold/20"
+          aria-hidden="true"
+        />
+        <SmartImage
+          src={offer.image}
+          alt=""
+          className="absolute inset-0 h-full w-full p-3"
+          imgClassName="showcase-cutout transition-transform duration-700 ease-[var(--ease-lux)] group-hover:scale-[1.05]"
+          transparent
+          fit="contain"
+          sizes="(min-width: 1024px) 340px, (min-width: 768px) 50vw, 100vw"
+        />
+        <div
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-forest-deep/65 via-transparent to-transparent"
+          aria-hidden="true"
+        />
+        <span
+          className="offer-ticket-folio pointer-events-none absolute right-2 top-0 select-none font-display text-[4.2rem] font-semibold italic leading-none text-cream-light/[0.16]"
+          aria-hidden="true"
+        >
+          {folio}
+        </span>
+        <span className="offer-ticket-tag absolute left-3 top-3 z-[3]">
+          <span className="offer-ticket-tag-label">Deal</span>
+          <span className="offer-ticket-tag-num">{folio}</span>
+        </span>
+      </div>
+
+      {/* Perforated ticket stub carrying the gold price badge */}
+      <div className="offer-ticket-stub relative z-[5]">
+        <span className="price-chip offer-ticket-price absolute right-4 top-0 -translate-y-1/2 px-3 py-1.5 font-display text-[1.3rem] font-semibold leading-none sm:text-[1.45rem]">
           {formatPrice(offer.price)}
         </span>
       </div>
 
-      <div className="flex flex-1 flex-col px-2 pb-2 pt-6 sm:px-2.5 sm:pb-2.5">
+      <div className="flex flex-1 flex-col px-3 pb-3 pt-5 sm:px-3.5 sm:pb-3.5">
         <h3 className="font-display text-[1.45rem] font-semibold leading-none text-forest sm:text-[1.6rem]">{offer.title}</h3>
-        <div className="rule-gold mt-2.5" aria-hidden="true" />
         <p className="mt-2 text-[0.8rem] leading-relaxed text-charcoal/70">{offer.description}</p>
         <ul className="mt-3 grid gap-x-3 gap-y-1 sm:grid-cols-2">
           {offer.includes.map((line) => (
@@ -71,14 +80,16 @@ function OfferCard({ offer, onBuild }) {
             </li>
           ))}
         </ul>
-        <div className="mt-auto flex items-center justify-between gap-3 pt-4">
-          <span className="hidden text-[0.58rem] font-bold uppercase tracking-[0.16em] text-gold-deep sm:block">
-            Build your own
-          </span>
-          <button type="button" className="btn btn-gold btn-sm w-full sm:w-auto" onClick={() => onBuild(offer.id)}>
-            Choose &amp; add to cart
-            <ArrowRight size={14} aria-hidden="true" />
-          </button>
+        <div className="mt-auto pt-4">
+          <div className="flex items-center justify-between gap-3 border-t border-dashed border-gold/35 pt-3">
+            <span className="hidden text-[0.58rem] font-bold uppercase tracking-[0.16em] text-gold-deep sm:block">
+              Build your own
+            </span>
+            <button type="button" className="btn btn-gold btn-sm w-full sm:w-auto" onClick={() => onBuild(offer.id)}>
+              Choose &amp; add to cart
+              <ArrowRight size={14} aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </div>
     </article>
@@ -146,7 +157,7 @@ export default function OffersPage() {
                       {group.title}
                     </h2>
                   </div>
-                  <p className="inline-flex w-fit items-center rounded-full border border-forest/10 bg-cream-light px-3.5 py-1.5 text-[0.64rem] font-bold uppercase tracking-[0.14em] text-forest/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
+                  <p className="inline-flex w-fit items-center rounded-full border border-dashed border-gold/55 bg-cream-light/80 px-3.5 py-1.5 text-[0.64rem] font-bold uppercase tracking-[0.14em] text-gold-deep shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
                     {groupOffers.length} {groupOffers.length === 1 ? 'deal' : 'deals'}
                   </p>
                 </div>
