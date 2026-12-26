@@ -47,7 +47,16 @@ export function EditorBridge() {
       event.stopPropagation();
       try {
         const payload = JSON.parse(target.getAttribute('data-edit-block'));
-        window.parent?.postMessage({ type: 'STOREFRONT_SELECT_BLOCK', payload }, '*');
+        window.parent?.postMessage(
+          {
+            type: 'STOREFRONT_SELECT_BLOCK',
+            payload: {
+              ...payload,
+              anchor: { x: event.clientX, y: event.clientY },
+            },
+          },
+          '*',
+        );
       } catch {
         // Ignore malformed edit metadata
       }
