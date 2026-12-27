@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { CalendarClock, Check, ShoppingBag, Ticket, X } from 'lucide-react';
 import { SelectMenu } from '../ui/SelectMenu';
-import { SmartImage } from '../ui/SmartImage';
+import { DealBuildPreview } from './DealBuildPreview';
 import { addDeal } from '../../features/cart/cartSlice';
 import { getDealOptions } from '../../features/menu/data/offers';
 import { formatPrice } from '../../features/menu/menuSelectors';
@@ -96,14 +96,7 @@ function DealBuilder({ deal, onClose }) {
 
       <div className="grid gap-5 p-5 sm:gap-6 sm:p-7 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-9">
         <div className="min-w-0">
-          <div className="media-frame relative aspect-[16/10] w-full overflow-hidden rounded-[1.2rem] border border-gold/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_20px_38px_-26px_rgba(7,81,61,0.55)]">
-            <SmartImage
-              src={deal.image}
-              alt={deal.title}
-              className="absolute inset-0 h-full w-full"
-              sizes="(min-width: 1024px) 420px, 100vw"
-            />
-          </div>
+          <DealBuildPreview deal={deal} selections={selections} />
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <span className="badge badge-house">{dealEyebrow(deal)}</span>
             {deal.weekendOnly && (

@@ -322,6 +322,17 @@
   }
 }
 
+@keyframes deal-layer-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 /* ------------------------------------------------------------------
    Route View Transitions
    Persistent chrome (header, mobile dock, floating cart) gets its own
@@ -418,6 +429,8 @@
   .animate-fade-up,
   .menu-grid-enter,
   .deal-builder-enter,
+  .deal-art-layer,
+  .deal-slot-check,
   .select-menu-pop,
   .animate-soft-pulse,
   .animate-float-soft,

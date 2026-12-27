@@ -167,7 +167,7 @@ export default function OffersPage() {
       <div className="container-lux pb-10 pt-7 sm:py-16 lg:py-20">
         {offerGroups.map((group) => {
           const groupOffers = offers.filter((offer) => offer.group === group.id);
-          const groupDeal = activeDeal && activeDeal.group === group.id ? activeDeal : null;
+          const groupDeal = activeDeal && groupOffers.some((offer) => offer.id === activeDeal.id) ? activeDeal : null;
           return (
             <section
               key={group.id}
