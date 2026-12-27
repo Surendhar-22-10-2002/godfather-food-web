@@ -125,13 +125,14 @@ function kindForSlot(key, item) {
 }
 
 /* Composition map: each dropdown owns one spot on the single art board.
-   Boxes are [left, top, width, height] percentages of the stage; they can
-   overlap slightly so later picks draw on top of earlier ones. */
+   Boxes are [left, top, width, height] percentages of the stage. Slots are
+   ordered by build sequence: the first pick starts near the centre and each
+   following pick joins around it, overlapping slightly on top. */
 const LAYOUTS_BY_COUNT = {
   1: [[16, 8, 68, 80]],
-  2: [[2, 16, 52, 62], [46, 12, 52, 62]],
-  3: [[1, 8, 46, 46], [53, 8, 46, 46], [27, 40, 46, 52]],
-  4: [[0, 5, 50, 43], [50, 5, 50, 43], [0, 42, 50, 48], [50, 42, 50, 48]],
+  2: [[19, 14, 50, 62], [35, 18, 50, 62]],
+  3: [[25, 6, 50, 48], [0, 40, 48, 52], [52, 40, 48, 52]],
+  4: [[2, 5, 49, 43], [49, 5, 49, 43], [2, 43, 49, 48], [49, 43, 49, 48]],
   6: [
     [0, 4, 35, 43], [32.5, 3, 35, 43], [65, 4, 35, 43],
     [0, 46, 35, 46], [32.5, 47, 35, 46], [65, 46, 35, 46],
@@ -139,22 +140,22 @@ const LAYOUTS_BY_COUNT = {
 };
 
 const DEAL_LAYOUT_OVERRIDES = {
-  'offer-1': [[1, 8, 46, 46], [53, 8, 46, 46], [27, 40, 46, 52]],
-  'offer-2': [[1, 4, 40, 42], [30, 2, 40, 42], [59, 4, 40, 42], [24, 42, 52, 48]],
-  'offer-3': [[1, 4, 40, 42], [30, 2, 40, 42], [59, 4, 40, 42], [24, 42, 52, 48]],
-  'offer-4': [[3, 16, 51, 64], [46, 12, 51, 64]],
+  'offer-1': [[25, 6, 50, 48], [0, 40, 48, 52], [52, 40, 48, 52]],
+  'offer-2': [[29, 5, 42, 42], [0, 7, 38, 42], [62, 7, 38, 42], [22, 44, 56, 46]],
+  'offer-3': [[29, 5, 42, 42], [0, 7, 38, 42], [62, 7, 38, 42], [22, 44, 56, 46]],
+  'offer-4': [[20, 14, 50, 62], [34, 18, 50, 62]],
   'offer-5': [[16, 8, 68, 80]],
-  'offer-6': [[1, 8, 46, 46], [53, 8, 46, 46], [20, 42, 60, 48]],
-  'offer-7': [[5, 18, 47, 60], [48, 16, 47, 60]],
-  'offer-8': [[0, 8, 54, 64], [46, 20, 54, 64]],
-  'offer-9': [[0, 5, 50, 43], [50, 5, 50, 43], [0, 42, 50, 48], [50, 42, 50, 48]],
-  'offer-10': [[6, 14, 45, 64], [49, 12, 45, 64]],
+  'offer-6': [[28, 4, 44, 46], [2, 8, 42, 44], [18, 46, 64, 46]],
+  'offer-7': [[19, 14, 50, 60], [35, 18, 50, 60]],
+  'offer-8': [[16, 8, 54, 64], [36, 20, 54, 62]],
+  'offer-9': [[2, 5, 49, 43], [49, 5, 49, 43], [2, 43, 49, 48], [49, 43, 49, 48]],
+  'offer-10': [[19, 14, 48, 64], [35, 18, 48, 64]],
   'offer-11': [
     [0, 4, 35, 43], [32.5, 3, 35, 43], [65, 4, 35, 43],
     [0, 46, 35, 46], [32.5, 47, 35, 46], [65, 46, 35, 46],
   ],
   'offer-12': [[16, 6, 68, 84]],
-  'offer-13': [[2, 14, 50, 64], [48, 12, 50, 64]],
+  'offer-13': [[18, 12, 49, 64], [35, 16, 49, 64]],
   'offer-14': [[16, 6, 68, 84]],
   'munch-1': [[16, 8, 68, 80]],
   'munch-2': [[12, 6, 76, 84]],
@@ -221,28 +222,36 @@ const PIZZA_TOPPINGS = [
   ['bacon', /bacon/],
   ['chicken', /chicken/],
   ['doner', /doner/],
-  ['beef', /beef|bolognese|steak/],
-  ['seafood', /seafood|tuna/],
+  ['beef', /beef|bolognese|steak|burger/],
+  ['seafood', /seafood/],
+  ['tuna', /tuna/],
   ['pineapple', /pineapple/],
   ['sweetcorn', /sweetcorn/],
   ['mushroom', /mushroom/],
   ['pepper', /peppers?\b/],
+  ['chilli', /\bchilli\b|spicy sauce/],
   ['onion', /onion/],
   ['jalapeno', /jalape/],
   ['olive', /olive/],
   ['tomato', /cherry tomato|sundried tomato/],
   ['feta', /\bfeta\b/],
   ['pesto', /pesto/],
+  ['garlic', /garlic/],
 ];
 
 function pizzaToppings(item) {
   const text = `${item.name} ${item.description || ''}`.toLowerCase();
   let list = PIZZA_TOPPINGS.filter(([, re]) => re.test(text)).map(([code]) => code);
-  if (item.id === 25) list = ['pepperoni', 'ham', 'mushroom', 'pepper', 'olive', 'sweetcorn'];
+  // House / house-special builds are fixed so every slice reads the same way.
+  if (item.id === 1) list = ['tomato', 'cheese', 'herb'];
+  if (item.id === 15) list = ['cheese', 'cheese', 'tomato'];
+  if (item.id === 25) {
+    list = ['pepperoni', 'salami', 'ham', 'bacon', 'chicken', 'doner', 'beef', 'mushroom', 'pepper', 'onion', 'olive', 'pineapple'];
+  }
   if (item.id === 40) list = ['pepper', 'olive', 'tomato', 'mushroom'];
-  if (item.id === 20) list = ['chicken', 'tomato', 'pepper'];
+  if (item.id === 20) list = ['chicken', 'pepper', 'onion', 'topping'];
   if (list.length === 0) list = ['herb'];
-  return list.slice(0, 7);
+  return list.slice(0, item.id === 25 ? 11 : 8);
 }
 
 function PizzaTopping({ code, x, y, rot }) {
@@ -291,6 +300,14 @@ function PizzaTopping({ code, x, y, rot }) {
         <g transform={t}>
           <path d="M-6 2 Q-4 -5 2 -5 Q6 -4 6 0 Q6 4 2 5 Q-2 5 -3 2 Q-5 1 -6 2 Z" fill={C.deep} />
           <path d="M2 -1 l3 2" strokeWidth="1.4" />
+          <circle cx="-2" cy="-1" r="0.8" fill="currentColor" stroke="none" />
+        </g>
+      );
+    case 'tuna':
+      return (
+        <g transform={t}>
+          <path d="M-6 -3 Q-2 -6 2 -2 Q6 -5 7 0 Q4 3 0 1 Q-4 5 -6 1 Z" fill={C.goldLight} fillOpacity="0.7" />
+          <path d="M-3 -1 q2 2 4 0 M0 2 q2 -2 4 0" strokeWidth="1.3" />
         </g>
       );
     case 'pineapple':
@@ -364,13 +381,47 @@ function PizzaTopping({ code, x, y, rot }) {
           <path d="M-3 2 Q0 -5 4 -2 Q2 4 -3 2 Z" fill={C.paper} strokeWidth="1.5" />
         </g>
       );
+    case 'chilli':
+      return (
+        <g transform={t}>
+          <path d="M-6 -2 Q1 -6 6 0 Q3 3 -2 2 Q-5 2 -6 -2 Z" fill={C.goldDeep} fillOpacity="0.65" />
+          <path d="M5 0 q3 -2 4 -5" strokeWidth="1.8" />
+        </g>
+      );
+    case 'garlic':
+      return (
+        <g transform={t}>
+          <ellipse rx="4" ry="5" fill={C.paper} />
+          <path d="M0 -5 V5" strokeWidth="1.3" />
+        </g>
+      );
+    case 'cheese':
+      return (
+        <g transform={t}>
+          <path d="M-7 1 q3 -6 8 -3 q5 -4 7 1 q3 5 -3 6 q-6 2 -12 -1 z" fill={C.goldLight} fillOpacity="0.45" strokeWidth="1.8" />
+          <circle cx="-1" cy="1.5" r="1" fill="currentColor" stroke="none" opacity="0.45" />
+        </g>
+      );
+    case 'topping':
+      return (
+        <g transform={t}>
+          <rect x="-5" y="-5" width="10" height="10" rx="2.5" fill={C.goldLight} fillOpacity="0.5" />
+          <circle cx="-1.5" cy="-1" r="1" fill="currentColor" stroke="none" opacity="0.5" />
+          <circle cx="2" cy="2" r="1" fill="currentColor" stroke="none" opacity="0.5" />
+        </g>
+      );
     default:
       return <path transform={t} d="M-5 3 Q-2 -4 5 -3 Q3 4 -5 3 Z" fill={C.goldLight} fillOpacity="0.5" strokeWidth="1.8" />;
   }
 }
 
 function PizzaArt({ item }) {
-  const toppings = pizzaToppings(item);
+  const baseToppings = pizzaToppings(item);
+  // Spread sparse topping lists over the pie so every option looks fully topped.
+  const toppings =
+    baseToppings.length >= 6
+      ? baseToppings
+      : Array.from({ length: 8 }, (_, idx) => baseToppings[idx % baseToppings.length]);
   const text = `${item.name} ${item.description || ''}`.toLowerCase();
   const bbq = text.includes('bbq');
   return (
@@ -488,7 +539,8 @@ function BurgerArt({ item }) {
   const desc = (item.description || '').toLowerCase();
   const text = `${name} ${desc}`;
   const chicken = name.includes('chicken') && !name.includes('halloumi');
-  const doner = name.includes('doner');
+  const doner = name.includes('doner') || /doner/.test(desc);
+  const hasBeef = /beef|steak/.test(text);
   const halloumi = name.includes('halloumi');
   const cheese =
     !halloumi && (name.includes('cheeseburger') || name.includes('cheese burger') || /\bcheese\b/.test(desc));
@@ -500,6 +552,7 @@ function BurgerArt({ item }) {
   const tomato = /tomato/.test(text);
   const onion = /onion/.test(text);
   const pickle = /pickle/.test(text);
+  const sauce = /mayo|mayonnaise|ketchup|burger sauce/.test(desc);
 
   const stack = [];
 
@@ -517,9 +570,26 @@ function BurgerArt({ item }) {
     ),
   });
 
+  const pushBeefPatty = () => {
+    stack.push({
+      id: 'patty-beef',
+      h: 12,
+      render: (y) => (
+        <>
+          <rect x="27" y={y} width="66" height="12" rx="6" fill={C.goldDeep} fillOpacity="0.34" />
+          <path
+            d={`M38 ${y + 3} V${y + 9} M50 ${y + 3} V${y + 9} M64 ${y + 3} V${y + 9} M78 ${y + 3} V${y + 9}`}
+            strokeWidth="1.5"
+            strokeOpacity="0.45"
+          />
+        </>
+      ),
+    });
+  };
+
   if (chicken) {
     stack.push({
-      id: 'patty',
+      id: 'patty-chicken',
       h: 12,
       render: (y) => (
         <>
@@ -536,9 +606,13 @@ function BurgerArt({ item }) {
         </>
       ),
     });
-  } else if (doner) {
+  }
+
+  if (doner) {
+    // Doner Burger stacks the beef patty under the shaved doner meat.
+    if (hasBeef) pushBeefPatty();
     stack.push({
-      id: 'patty',
+      id: 'patty-doner',
       h: 17,
       render: (y) => (
         <>
@@ -548,21 +622,8 @@ function BurgerArt({ item }) {
         </>
       ),
     });
-  } else {
-    stack.push({
-      id: 'patty',
-      h: 12,
-      render: (y) => (
-        <>
-          <rect x="27" y={y} width="66" height="12" rx="6" fill={C.goldDeep} fillOpacity="0.34" />
-          <path
-            d={`M38 ${y + 3} V${y + 9} M50 ${y + 3} V${y + 9} M64 ${y + 3} V${y + 9} M78 ${y + 3} V${y + 9}`}
-            strokeWidth="1.5"
-            strokeOpacity="0.45"
-          />
-        </>
-      ),
-    });
+  } else if (!chicken || hasBeef) {
+    pushBeefPatty();
   }
 
   if (cheese) {
@@ -688,6 +749,19 @@ function BurgerArt({ item }) {
     });
   }
 
+  if (sauce) {
+    stack.push({
+      id: 'sauce',
+      h: 6,
+      render: (y) => (
+        <>
+          <path d={`M29 ${y + 3} q7 -5 14 0 t14 0 t14 0 t14 0`} strokeWidth="4.2" stroke={C.goldLight} strokeOpacity="0.9" />
+          <path d={`M29 ${y + 3} q7 -5 14 0 t14 0 t14 0 t14 0`} strokeWidth="1.5" />
+        </>
+      ),
+    });
+  }
+
   stack.push({
     id: 'bun-top',
     h: 26,
@@ -731,6 +805,7 @@ function wrapFillings(item) {
   const chipsCheese = name.includes('chips & cheese');
   const popcorn = name.includes('popcorn');
   const chicken = name.includes('chicken') && !popcorn && !name.includes('strips');
+  const tandoori = /tandoori/.test(`${name} ${item.description || ''}`.toLowerCase());
   const strips = name.includes('strips');
   const doner = name.includes('doner');
   const halloumi = name.includes('halloumi');
@@ -785,7 +860,19 @@ function wrapFillings(item) {
   if (chicken) {
     [[45, 34], [59, 29], [73, 35]].forEach(([x, y], i) => {
       shapes.push(
-        <path key={`c${i}`} transform={`translate(${x} ${y})`} d="M-6 -3 Q0 -7 6 -3 Q8 3 2 6 Q-5 7 -7 2 Z" fill={C.goldLight} fillOpacity="0.7" />,
+        <g key={`c${i}`} transform={`translate(${x} ${y})`}>
+          <path
+            d="M-6 -3 Q0 -7 6 -3 Q8 3 2 6 Q-5 7 -7 2 Z"
+            fill={tandoori ? C.goldDeep : C.goldLight}
+            fillOpacity={tandoori ? 0.55 : 0.7}
+          />
+          {tandoori && (
+            <>
+              <path d="M-3 -1 q3 2 6 0" strokeWidth="1.6" stroke={C.gold} />
+              <circle cx="1" cy="2" r="0.8" fill="currentColor" stroke="none" />
+            </>
+          )}
+        </g>,
       );
     });
   }
@@ -865,6 +952,7 @@ function BiryaniArt({ item }) {
   const name = item.name.toLowerCase();
   const prawn = name.includes('prawn');
   const lamb = name.includes('lamb');
+  const mixed = item.id === 199;
   const protein = prawn ? 'prawn' : lamb ? 'lamb' : 'chicken';
   return (
     <ArtFrame label={item.name}>
@@ -898,15 +986,18 @@ function BiryaniArt({ item }) {
             ))}
           </>
         ) : (
-          [[44, 55], [62, 48], [76, 57], [54, 63]].map(([x, y], i) => (
-            <path
-              key={i}
-              transform={`translate(${x} ${y}) rotate(${i * 18 - 20})`}
-              d="M-7 -3 Q0 -7 7 -3 Q9 3 3 6 Q-5 7 -8 2 Z"
-              fill={protein === 'lamb' ? C.goldDeep : C.goldLight}
-              fillOpacity={protein === 'lamb' ? 0.5 : 0.75}
-            />
-          ))
+          [[44, 55], [62, 48], [76, 57], [54, 63]].map(([x, y], i) => {
+            const dark = protein === 'lamb' || (mixed && i % 2 === 1);
+            return (
+              <path
+                key={i}
+                transform={`translate(${x} ${y}) rotate(${i * 18 - 20})`}
+                d="M-7 -3 Q0 -7 7 -3 Q9 3 3 6 Q-5 7 -8 2 Z"
+                fill={dark ? C.goldDeep : C.goldLight}
+                fillOpacity={dark ? 0.5 : 0.75}
+              />
+            );
+          })
         )}
       </Layer>
       <Layer i={4}>
@@ -950,6 +1041,12 @@ function CurryArt({ item }) {
   const beef = name.includes('beef');
   const protein = paneer ? 'paneer' : veg ? 'veg' : lamb ? 'lamb' : beef ? 'beef' : 'chicken';
   const creamy = /butter|korma|masala/.test(text);
+  const korma = /korma/.test(text);
+  const butter = /butter/.test(text);
+  const jalfrezi = /jalfrezi/.test(text);
+  const garlic = /garlic/.test(text);
+  const legend = /legend/.test(text);
+  const dryDish = name.includes('(dry)');
 
   return (
     <ArtFrame label={item.name}>
@@ -995,6 +1092,25 @@ function CurryArt({ item }) {
             <path d="M42 63 q9 -5 18 0 t18 0" strokeWidth="3.2" stroke={C.paper} />
             <path d="M42 63 q9 -5 18 0 t18 0" strokeWidth="1.3" strokeOpacity="0.45" />
             <path d="M58 55 q3 -6 8 -3 q-2 6 -8 3 Z" fill={C.goldLight} strokeWidth="1.7" />
+            {butter && (
+              <>
+                <rect x="46" y="55" width="9" height="7" rx="1.6" transform="rotate(-14 50 58)" fill={C.goldLight} strokeWidth="1.6" />
+                <path d="M49 56 l4 4" strokeWidth="1.2" />
+              </>
+            )}
+            {korma &&
+              [[44, 60, -20], [54, 55, 30], [66, 58, -8], [76, 65, 18], [52, 67, 8]].map(([x, y, r], i) => (
+                <ellipse
+                  key={i}
+                  cx={x}
+                  cy={y}
+                  rx="4"
+                  ry="1.6"
+                  transform={`rotate(${r} ${x} ${y})`}
+                  fill={C.paper}
+                  strokeWidth="1.3"
+                />
+              ))}
           </>
         ) : (
           <>
@@ -1006,6 +1122,33 @@ function CurryArt({ item }) {
                 <path d="M58 58.6 q1 -3 4 -3" strokeWidth="1.6" />
               </>
             )}
+            {jalfrezi &&
+              [[42, 60, -18], [62, 66, 12], [76, 58, -8]].map(([x, y, r], i) => (
+                <path
+                  key={i}
+                  transform={`translate(${x} ${y}) rotate(${r})`}
+                  d="M-7 0 Q0 -4 7 0"
+                  strokeWidth="3.2"
+                  stroke={C.goldLight}
+                />
+              ))}
+            {garlic &&
+              [[46, 58], [60, 54], [72, 62], [54, 66]].map(([x, y], i) => (
+                <g key={i} transform={`translate(${x} ${y}) rotate(${i * 28})`}>
+                  <ellipse rx="3.2" ry="1.8" fill={C.paper} strokeWidth="1.3" />
+                  <circle cx="4" cy="-2" r="0.9" fill={C.goldLight} stroke="none" />
+                </g>
+              ))}
+            {legend && (
+              <g transform="translate(74 55)">
+                <circle r="5" fill={C.goldDeep} fillOpacity="0.35" strokeWidth="1.8" />
+                <path d="M0 -5 V5 M-5 0 H5 M-3.5 -3.5 L3.5 3.5 M3.5 -3.5 L-3.5 3.5" strokeWidth="1.3" />
+              </g>
+            )}
+            {dryDish &&
+              [[42, 62], [56, 55], [66, 68], [80, 60], [70, 52]].map(([x, y], i) => (
+                <circle key={i} cx={x} cy={y} r="1.5" fill={C.goldDeep} stroke="none" />
+              ))}
           </>
         )}
       </Layer>
@@ -1184,7 +1327,11 @@ const FRY_STICKS = [
   [74, 6, 1], [82, 14, 0], [46, 20, 1], [62, 0, 0], [78, -15, 1],
 ];
 
-function FriesPile({ y = 92, variant = 'straight' }) {
+const LARGE_FRY_EXTRAS = [
+  [40, -18, 1], [56, 16, 0], [72, -16, 1], [86, 2, 0], [50, 24, 0], [88, -8, 1],
+];
+
+function FriesPile({ y = 92, variant = 'straight', large = false }) {
   if (variant === 'curly') {
     return (
       <>
@@ -1215,9 +1362,10 @@ function FriesPile({ y = 92, variant = 'straight' }) {
       </>
     );
   }
+  const sticks = large ? [...FRY_STICKS, ...LARGE_FRY_EXTRAS] : FRY_STICKS;
   return (
     <>
-      {FRY_STICKS.map(([x, rot, tone], i) => (
+      {sticks.map(([x, rot, tone], i) => (
         <g key={i} transform={`translate(${x} ${y + (i % 3) * 3}) rotate(${rot})`}>
           <rect x="-3.6" y="-46" width="7.2" height="48" rx="3.6" fill={tone ? C.goldLight : C.paper} fillOpacity="0.9" />
         </g>
@@ -1557,26 +1705,34 @@ function sideLayers(item) {
 
   // Fries / chips / wedges / loaded variations
   const loaded = name.includes('loaded');
-  const cheesy = name.includes('cheesy') || (!loaded && name.includes('chips') && desc.includes('cheese'));
+  const large = /\(lrg\)|large/.test(name);
+  const cheesy = name.includes('cheesy') || desc.includes('cheese');
   const bolognese = name.includes('bolognese');
   const friesVariant = name.includes('curly') ? 'curly' : name.includes('wedge') ? 'wedges' : 'straight';
   layers.push(plate);
-  layers.push(<FriesPile key="fries" y={92} variant={friesVariant} />);
-  if (cheesy || bolognese) {
+  layers.push(<FriesPile key="fries" y={92} variant={friesVariant} large={large} />);
+  if (cheesy) {
     layers.push(
-      bolognese ? (
-        <>
-          <path d="M38 74 Q60 58 82 72 Q78 86 60 88 Q42 88 38 74 Z" fill={C.goldDeep} fillOpacity="0.45" />
-          <circle cx="52" cy="74" r="2.2" fill={C.gold} fillOpacity="0.7" />
-          <circle cx="68" cy="78" r="2" fill={C.gold} fillOpacity="0.7" />
-        </>
-      ) : (
-        <>
-          <path d="M34 82 q10 -12 18 -8 t22 2 t14 -8" strokeWidth="5" stroke={C.goldLight} strokeOpacity="0.9" />
-          <path d="M36 76 q12 -6 22 2 t24 -4" strokeWidth="2.4" />
-          <path d="M40 86 q10 2 22 -3" strokeWidth="2" strokeOpacity="0.5" />
-        </>
-      ),
+      <>
+        <path d="M34 82 q10 -12 18 -8 t22 2 t14 -8" strokeWidth="5" stroke={C.goldLight} strokeOpacity="0.9" />
+        <path d="M36 76 q12 -6 22 2 t24 -4" strokeWidth="2.4" />
+        <path d="M40 86 q10 2 22 -3" strokeWidth="2" strokeOpacity="0.5" />
+        {large && (
+          <>
+            <path d="M32 88 q12 4 26 -2 t26 1" strokeWidth="4.2" stroke={C.goldLight} strokeOpacity="0.8" />
+            <path d="M44 72 q10 4 20 -2" strokeWidth="2.2" stroke={C.goldLight} strokeOpacity="0.7" />
+          </>
+        )}
+      </>,
+    );
+  }
+  if (bolognese) {
+    layers.push(
+      <>
+        <path d="M38 74 Q60 58 82 72 Q78 86 60 88 Q42 88 38 74 Z" fill={C.goldDeep} fillOpacity="0.45" />
+        <circle cx="52" cy="74" r="2.2" fill={C.gold} fillOpacity="0.7" />
+        <circle cx="68" cy="78" r="2" fill={C.gold} fillOpacity="0.7" />
+      </>,
     );
   }
   if (loaded) {
@@ -2077,9 +2233,12 @@ export function DealBuildPreview({ deal, selections }) {
   const complete = total > 0 && filled === total;
   const layout = layoutForDeal(deal.id, total);
   const picked = slots.filter((slot) => slot.item);
+  // Reveal one outline at a time: only the next option waiting to be picked
+  // shows a dashed ghost, and picking it adds the next related outline.
+  const nextPendingKey = slots.find((slot) => !slot.item)?.key ?? null;
 
   return (
-    <div className="deal-preview" data-complete={complete ? 'true' : 'false'}>
+    <div className="deal-preview" data-complete={complete ? 'true' : 'false'} data-total={total} data-filled={filled}>
       <div className="deal-preview-head">
         <span className="deal-preview-kicker">
           <ChefHat size={14} aria-hidden="true" />
@@ -2095,6 +2254,7 @@ export function DealBuildPreview({ deal, selections }) {
       <div className="deal-preview-stage" role="group" aria-label={`${deal.title} live build preview`}>
         <div className="deal-board">
           {slots.map((slot, index) => {
+            if (!slot.item && slot.key !== nextPendingKey) return null;
             const [x, y, w, h] = layout[index] || layout[layout.length - 1];
             return (
               <div

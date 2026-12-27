@@ -135,6 +135,7 @@ function DealBuilder({ deal, onClose }) {
             {deal.steps.map((step) => (
               <div
                 key={step.key}
+                data-step-key={step.key}
                 className="rounded-[1.15rem] border border-forest/10 bg-white/70 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]"
               >
                 <p className="field-label !mb-2.5">{step.label}</p>
