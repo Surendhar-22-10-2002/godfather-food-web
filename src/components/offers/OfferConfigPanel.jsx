@@ -95,7 +95,7 @@ function DealBuilder({ deal, onClose }) {
       </div>
 
       <div className="grid gap-5 p-5 sm:gap-6 sm:p-7 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-9">
-        <div className="min-w-0">
+        <div className="flex min-w-0 flex-col">
           <DealBuildPreview deal={deal} selections={selections} />
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <span className="badge badge-house">{dealEyebrow(deal)}</span>

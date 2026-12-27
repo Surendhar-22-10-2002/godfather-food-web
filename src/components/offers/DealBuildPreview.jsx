@@ -124,13 +124,54 @@ function kindForSlot(key, item) {
   return kindFromStepKey(key);
 }
 
-function shortStepLabel(step) {
-  if (!step) return '';
-  return step.label
-    .replace(/^choose\s+/i, '')
-    .replace(/^your\s+/i, '')
-    .replace(/\s+/g, ' ')
-    .trim();
+/* Composition map: each dropdown owns one spot on the single art board.
+   Boxes are [left, top, width, height] percentages of the stage; they can
+   overlap slightly so later picks draw on top of earlier ones. */
+const LAYOUTS_BY_COUNT = {
+  1: [[16, 8, 68, 80]],
+  2: [[2, 16, 52, 62], [46, 12, 52, 62]],
+  3: [[1, 8, 46, 46], [53, 8, 46, 46], [27, 40, 46, 52]],
+  4: [[0, 5, 50, 43], [50, 5, 50, 43], [0, 42, 50, 48], [50, 42, 50, 48]],
+  6: [
+    [0, 4, 35, 43], [32.5, 3, 35, 43], [65, 4, 35, 43],
+    [0, 46, 35, 46], [32.5, 47, 35, 46], [65, 46, 35, 46],
+  ],
+};
+
+const DEAL_LAYOUT_OVERRIDES = {
+  'offer-1': [[1, 8, 46, 46], [53, 8, 46, 46], [27, 40, 46, 52]],
+  'offer-2': [[1, 4, 40, 42], [30, 2, 40, 42], [59, 4, 40, 42], [24, 42, 52, 48]],
+  'offer-3': [[1, 4, 40, 42], [30, 2, 40, 42], [59, 4, 40, 42], [24, 42, 52, 48]],
+  'offer-4': [[3, 16, 51, 64], [46, 12, 51, 64]],
+  'offer-5': [[16, 8, 68, 80]],
+  'offer-6': [[1, 8, 46, 46], [53, 8, 46, 46], [20, 42, 60, 48]],
+  'offer-7': [[5, 18, 47, 60], [48, 16, 47, 60]],
+  'offer-8': [[0, 8, 54, 64], [46, 20, 54, 64]],
+  'offer-9': [[0, 5, 50, 43], [50, 5, 50, 43], [0, 42, 50, 48], [50, 42, 50, 48]],
+  'offer-10': [[6, 14, 45, 64], [49, 12, 45, 64]],
+  'offer-11': [
+    [0, 4, 35, 43], [32.5, 3, 35, 43], [65, 4, 35, 43],
+    [0, 46, 35, 46], [32.5, 47, 35, 46], [65, 46, 35, 46],
+  ],
+  'offer-12': [[16, 6, 68, 84]],
+  'offer-13': [[2, 14, 50, 64], [48, 12, 50, 64]],
+  'offer-14': [[16, 6, 68, 84]],
+  'munch-1': [[16, 8, 68, 80]],
+  'munch-2': [[12, 6, 76, 84]],
+  'munch-3': [[16, 8, 68, 80]],
+};
+
+function layoutForDeal(dealId, total) {
+  const override = DEAL_LAYOUT_OVERRIDES[dealId];
+  if (override && override.length === total) return override;
+  if (LAYOUTS_BY_COUNT[total]) return LAYOUTS_BY_COUNT[total];
+  return Array.from({ length: total }, (_, i) => {
+    const cols = Math.ceil(Math.sqrt(total));
+    const rows = Math.ceil(total / cols);
+    const w = 100 / cols;
+    const h = 100 / rows;
+    return [(i % cols) * w, Math.floor(i / cols) * h, w, h];
+  });
 }
 
 /* ------------------------------------------------------------------ */
@@ -2024,23 +2065,18 @@ function renderArt(kind, item) {
 
 export function DealBuildPreview({ deal, selections }) {
   const config = DEAL_PREVIEW_CONFIG[deal.id] || { slots: deal.steps.map((step) => step.key), extras: [] };
-  const stepMap = Object.fromEntries(deal.steps.map((step) => [step.key, step]));
   const slots = config.slots.map((key) => {
     const raw = selections[key]?.[0] ?? '';
     const item = raw ? menuItemMap[Number(raw)] : null;
-    return {
-      key,
-      label: shortStepLabel(stepMap[key]),
-      item,
-      kind: kindForSlot(key, item),
-    };
+    return { key, item, kind: kindForSlot(key, item) };
   });
   const extras = config.extras || [];
   const total = slots.length;
   const filled = slots.filter((slot) => slot.item).length;
   const ratio = total ? filled / total : 0;
   const complete = total > 0 && filled === total;
-  const countKey = Math.min(total, 6);
+  const layout = layoutForDeal(deal.id, total);
+  const picked = slots.filter((slot) => slot.item);
 
   return (
     <div className="deal-preview" data-complete={complete ? 'true' : 'false'}>
@@ -2056,44 +2092,40 @@ export function DealBuildPreview({ deal, selections }) {
       <div className="deal-preview-meter" aria-hidden="true">
         <span style={{ transform: `scaleX(${ratio})` }} />
       </div>
-      <div
-        className="deal-preview-stage"
-        data-count={countKey}
-        role="group"
-        aria-label={`${deal.title} live build preview`}
-      >
-        {slots.map((slot) => (
-          <div
-            key={slot.key}
-            className={`deal-slot ${slot.item ? 'is-filled' : 'is-pending'}`}
-            data-step-key={slot.key}
-            data-state={slot.item ? 'filled' : 'pending'}
-          >
-            <div className="deal-slot-art">
-              {slot.item ? (
-                <div key={slot.item.id} className="deal-slot-art-inner">
-                  {renderArt(slot.kind, slot.item)}
-                </div>
-              ) : (
-                <GhostArt kind={kindFromStepKey(slot.key)} />
-              )}
-            </div>
-            <div className="deal-slot-meta">
-              <span className="deal-slot-step" title={slot.label}>
-                {slot.label}
-              </span>
-              <span className="deal-slot-name" title={slot.item?.name}>
-                {slot.item ? slot.item.name : 'Pick an option'}
-              </span>
-            </div>
-            {slot.item && (
-              <span className="deal-slot-check" aria-hidden="true">
-                <Check size={11} />
-              </span>
-            )}
-          </div>
-        ))}
+      <div className="deal-preview-stage" role="group" aria-label={`${deal.title} live build preview`}>
+        <div className="deal-board">
+          {slots.map((slot, index) => {
+            const [x, y, w, h] = layout[index] || layout[layout.length - 1];
+            return (
+              <div
+                key={slot.key}
+                className={`deal-piece ${slot.item ? 'is-filled' : 'is-pending'}`}
+                data-step-key={slot.key}
+                data-state={slot.item ? 'filled' : 'pending'}
+                style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%` }}
+              >
+                {slot.item ? (
+                  <div key={slot.item.id} className="deal-piece-art">
+                    {renderArt(slot.kind, slot.item)}
+                  </div>
+                ) : (
+                  <GhostArt kind={kindFromStepKey(slot.key)} />
+                )}
+              </div>
+            );
+          })}
+        </div>
       </div>
+      {picked.length > 0 && (
+        <ul className="deal-preview-picks" aria-label="Items added to the build">
+          {picked.map((slot) => (
+            <li key={slot.key}>
+              <Check size={11} aria-hidden="true" />
+              {slot.item.name}
+            </li>
+          ))}
+        </ul>
+      )}
       {extras.length > 0 && (
         <div className="deal-preview-extras">
           <span className="deal-preview-extras-label">Also included</span>
