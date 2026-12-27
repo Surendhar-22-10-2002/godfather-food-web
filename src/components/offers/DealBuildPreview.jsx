@@ -124,56 +124,72 @@ function kindForSlot(key, item) {
   return kindFromStepKey(key);
 }
 
-/* Composition map: each dropdown owns one spot on the single art board.
-   Boxes are [left, top, width, height] percentages of the stage. Slots are
-   ordered by build sequence: the first pick starts near the centre and each
-   following pick joins around it, overlapping slightly on top. */
-const LAYOUTS_BY_COUNT = {
-  1: [[16, 8, 68, 80]],
-  2: [[19, 14, 50, 62], [35, 18, 50, 62]],
-  3: [[25, 6, 50, 48], [0, 40, 48, 52], [52, 40, 48, 52]],
-  4: [[2, 5, 49, 43], [49, 5, 49, 43], [2, 43, 49, 48], [49, 43, 49, 48]],
-  6: [
-    [0, 4, 35, 43], [32.5, 3, 35, 43], [65, 4, 35, 43],
-    [0, 46, 35, 46], [32.5, 47, 35, 46], [65, 46, 35, 46],
-  ],
+/* One scene per deal: every deal is a single big illustration on the board.
+   - gather: picks merge into the same hero dish (one pizza with every
+     selected pizza's toppings, one tall burger stack, one biryani bowl).
+   - parts: extra picks join the same hero picture at [x, y, w, h] boxes in
+     the 120x120 scene space (garlic bread on the pizza board, thali bowls,
+     rice, naan, sides, desserts...).
+   - single: a one-pick deal is one large dish. */
+const DEAL_SCENES = {
+  'offer-1': { hero: 'pizza', gather: ['pizza1', 'pizza2', 'pizza3'] },
+  'offer-2': {
+    hero: 'pizza',
+    gather: ['pizza1', 'pizza2', 'pizza3'],
+    parts: { garlic: [64, 64, 54, 54] },
+  },
+  'offer-3': {
+    hero: 'pizza',
+    gather: ['pizza1', 'pizza2', 'pizza3'],
+    parts: { garlic: [64, 64, 54, 54] },
+  },
+  'offer-4': { hero: 'burger', gather: ['burger1', 'burger2'] },
+  'offer-5': { hero: 'single' },
+  'offer-6': {
+    hero: 'pizza',
+    gather: ['pizza1', 'pizza2'],
+    parts: { garlic: [64, 64, 54, 54] },
+  },
+  'offer-7': {
+    hero: 'platter',
+    parts: { side1: [0, 4, 72, 74], side2: [48, 28, 72, 74] },
+  },
+  'offer-8': {
+    hero: 'pizza',
+    gather: ['pizza'],
+    parts: { riceOrNaan: [60, 62, 58, 56] },
+  },
+  'offer-9': {
+    hero: 'pizza',
+    gather: ['pizza'],
+    parts: {
+      curry: [62, 0, 56, 56],
+      riceOrNaan: [0, 60, 58, 58],
+      cansOrDessert: [62, 64, 58, 56],
+    },
+  },
+  'offer-10': {
+    hero: 'platter',
+    parts: { naan1: [0, 2, 72, 78], naan2: [48, 24, 72, 78] },
+  },
+  'offer-11': {
+    hero: 'platter',
+    parts: {
+      curry1: [6, 0, 44, 42],
+      curry2: [72, 0, 44, 42],
+      rice1: [0, 56, 46, 48],
+      rice2: [34, 62, 46, 48],
+      naan1: [70, 34, 48, 44],
+      naan2: [66, 68, 52, 46],
+    },
+  },
+  'offer-12': { hero: 'biryani', gather: ['biryani'] },
+  'offer-13': { hero: 'biryani', gather: ['biryani1', 'biryani2'] },
+  'offer-14': { hero: 'biryani', gather: ['biryani'] },
+  'munch-1': { hero: 'single' },
+  'munch-2': { hero: 'single' },
+  'munch-3': { hero: 'single' },
 };
-
-const DEAL_LAYOUT_OVERRIDES = {
-  'offer-1': [[25, 6, 50, 48], [0, 40, 48, 52], [52, 40, 48, 52]],
-  'offer-2': [[29, 5, 42, 42], [0, 7, 38, 42], [62, 7, 38, 42], [22, 44, 56, 46]],
-  'offer-3': [[29, 5, 42, 42], [0, 7, 38, 42], [62, 7, 38, 42], [22, 44, 56, 46]],
-  'offer-4': [[20, 14, 50, 62], [34, 18, 50, 62]],
-  'offer-5': [[16, 8, 68, 80]],
-  'offer-6': [[28, 4, 44, 46], [2, 8, 42, 44], [18, 46, 64, 46]],
-  'offer-7': [[19, 14, 50, 60], [35, 18, 50, 60]],
-  'offer-8': [[16, 8, 54, 64], [36, 20, 54, 62]],
-  'offer-9': [[2, 5, 49, 43], [49, 5, 49, 43], [2, 43, 49, 48], [49, 43, 49, 48]],
-  'offer-10': [[19, 14, 48, 64], [35, 18, 48, 64]],
-  'offer-11': [
-    [0, 4, 35, 43], [32.5, 3, 35, 43], [65, 4, 35, 43],
-    [0, 46, 35, 46], [32.5, 47, 35, 46], [65, 46, 35, 46],
-  ],
-  'offer-12': [[16, 6, 68, 84]],
-  'offer-13': [[18, 12, 49, 64], [35, 16, 49, 64]],
-  'offer-14': [[16, 6, 68, 84]],
-  'munch-1': [[16, 8, 68, 80]],
-  'munch-2': [[12, 6, 76, 84]],
-  'munch-3': [[16, 8, 68, 80]],
-};
-
-function layoutForDeal(dealId, total) {
-  const override = DEAL_LAYOUT_OVERRIDES[dealId];
-  if (override && override.length === total) return override;
-  if (LAYOUTS_BY_COUNT[total]) return LAYOUTS_BY_COUNT[total];
-  return Array.from({ length: total }, (_, i) => {
-    const cols = Math.ceil(Math.sqrt(total));
-    const rows = Math.ceil(total / cols);
-    const w = 100 / cols;
-    const h = 100 / rows;
-    return [(i % cols) * w, Math.floor(i / cols) * h, w, h];
-  });
-}
 
 /* ------------------------------------------------------------------ */
 /*  SVG primitives                                                     */
@@ -202,6 +218,118 @@ function Layer({ i, children }) {
     <g className="deal-art-layer" style={{ '--layer-i': i }}>
       {children}
     </g>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Single-hero scene primitives                                       */
+/* ------------------------------------------------------------------ */
+
+function HeroSvg({ label, viewBox = '0 0 120 120', children }) {
+  return (
+    <svg
+      viewBox={viewBox}
+      className="deal-hero-svg"
+      role="img"
+      aria-label={label}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      preserveAspectRatio="xMidYMid meet"
+    >
+      {children}
+    </svg>
+  );
+}
+
+function HeroBoard({ active }) {
+  return (
+    <g className="deal-hero-base" aria-hidden="true">
+      <ellipse
+        cx="60"
+        cy="63"
+        rx="58"
+        ry="55"
+        fill={active ? C.paper : 'none'}
+        stroke="currentColor"
+        strokeOpacity="0.55"
+        strokeWidth="2"
+        strokeDasharray={active ? undefined : '6 6'}
+      />
+      <ellipse cx="60" cy="63" rx="52" ry="49" stroke={C.gold} strokeWidth="2.4" strokeOpacity="0.7" />
+    </g>
+  );
+}
+
+function PlatterBase({ active }) {
+  return (
+    <g className="deal-hero-base" aria-hidden="true">
+      <ellipse
+        cx="60"
+        cy="63"
+        rx="58"
+        ry="55"
+        fill={active ? C.paper : 'none'}
+        stroke="currentColor"
+        strokeOpacity="0.55"
+        strokeWidth="2"
+        strokeDasharray={active ? undefined : '6 6'}
+      />
+      <ellipse cx="60" cy="63" rx="52" ry="49" stroke={C.gold} strokeWidth="2.4" strokeOpacity="0.72" />
+      <ellipse cx="60" cy="63" rx="48" ry="45" stroke="currentColor" strokeOpacity="0.16" strokeWidth="1.4" />
+    </g>
+  );
+}
+
+function ArtPart({ kind, item, x = 0, y = 0, w = 120, h = 120 }) {
+  return (
+    <svg
+      x={x}
+      y={y}
+      width={w}
+      height={h}
+      viewBox="0 0 120 120"
+      overflow="visible"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {renderArt(kind, item)}
+    </svg>
+  );
+}
+
+function GhostPart({ kind, x = 0, y = 0, w = 120, h = 120, backdrop = false }) {
+  return (
+    <svg
+      x={x}
+      y={y}
+      width={w}
+      height={h}
+      viewBox="0 0 120 120"
+      className="deal-ghost"
+      aria-hidden="true"
+      focusable="false"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeDasharray="5 5"
+      overflow="visible"
+    >
+      {backdrop && (
+        <ellipse
+          cx="60"
+          cy="64"
+          rx="47"
+          ry="45"
+          style={{ fill: C.paper, fillOpacity: 0.94, stroke: 'none' }}
+        />
+      )}
+      {GHOST_SHAPES[kind] || GHOST_SHAPES.plate}
+    </svg>
   );
 }
 
@@ -415,15 +543,38 @@ function PizzaTopping({ code, x, y, rot }) {
   }
 }
 
-function PizzaArt({ item }) {
-  const baseToppings = pizzaToppings(item);
+function pizzaSpread(item) {
+  const base = pizzaToppings(item);
   // Spread sparse topping lists over the pie so every option looks fully topped.
-  const toppings =
-    baseToppings.length >= 6
-      ? baseToppings
-      : Array.from({ length: 8 }, (_, idx) => baseToppings[idx % baseToppings.length]);
-  const text = `${item.name} ${item.description || ''}`.toLowerCase();
-  const bbq = text.includes('bbq');
+  return base.length >= 6 ? base : Array.from({ length: 8 }, (_, idx) => base[idx % base.length]);
+}
+
+function pizzaIsBbq(item) {
+  return `${item.name} ${item.description || ''}`.toLowerCase().includes('bbq');
+}
+
+function pizzaToppingNodes(item, itemIndex = 0, itemCount = 1) {
+  const toppings = pizzaSpread(item);
+  return toppings.map((code, idx) => {
+    const spot =
+      itemCount <= 1 ? idx % PIZZA_SPOTS.length : (idx * 2 + itemIndex * 5) % PIZZA_SPOTS.length;
+    const [x, y] = PIZZA_SPOTS[spot];
+    const rot = ((idx * 47 + itemIndex * 23) % 70) - 35;
+    return <PizzaTopping key={`${code}-${idx}`} code={code} x={x} y={y} rot={rot} />;
+  });
+}
+
+const PIZZA_SLICE_LINES = (
+  <path
+    d="M60 62 L60 18 M60 62 L96 44 M60 62 L92 84 M60 62 L60 106 M60 62 L28 84 M60 62 L24 44"
+    strokeOpacity="0.24"
+    strokeWidth="1.7"
+    strokeDasharray="4 4"
+  />
+);
+
+function PizzaArt({ item }) {
+  const bbq = pizzaIsBbq(item);
   return (
     <ArtFrame label={item.name}>
       <Layer i={0}>
@@ -437,21 +588,117 @@ function PizzaArt({ item }) {
         <path d="M31 52 Q38 36 54 31 Q74 24 88 39 Q99 53 93 70 Q87 88 68 92 Q45 96 34 80 Q25 65 31 52 Z" fill={C.paper} />
         <path d="M46 42 q5 -3 8 1 M72 45 q5 0 6 5 M61 76 q5 4 10 0" strokeOpacity="0.3" strokeWidth="1.8" />
       </Layer>
-      <Layer i={3}>
-        {toppings.map((code, idx) => {
-          const [x, y] = PIZZA_SPOTS[idx % PIZZA_SPOTS.length];
-          return <PizzaTopping key={`${code}-${idx}`} code={code} x={x} y={y} rot={((idx * 47) % 70) - 35} />;
-        })}
-      </Layer>
-      <Layer i={4}>
-        <path
-          d="M60 62 L60 18 M60 62 L96 44 M60 62 L92 84 M60 62 L60 106 M60 62 L28 84 M60 62 L24 44"
-          strokeOpacity="0.24"
-          strokeWidth="1.7"
-          strokeDasharray="4 4"
-        />
-      </Layer>
+      <Layer i={3}>{pizzaToppingNodes(item)}</Layer>
+      <Layer i={4}>{PIZZA_SLICE_LINES}</Layer>
     </ArtFrame>
+  );
+}
+
+/* One big pizza on a serving board: every picked pizza layers its own
+   toppings onto the same pie; extra parts (garlic bread, curry, rice/naan,
+   dessert) join the same board as they are picked. */
+function PizzaHero({ slots, pending, scene, label }) {
+  const gatherKeys = scene.gather || [];
+  const pizzas = slots.filter((slot) => gatherKeys.includes(slot.key) && slot.item);
+  const parts = slots.filter((slot) => scene.parts && scene.parts[slot.key]);
+  const pendingGather = pending && gatherKeys.includes(pending.key) ? pending : null;
+  const hasAny = slots.some((slot) => slot.item);
+  const bbq = pizzas.some((slot) => pizzaIsBbq(slot.item));
+  const first = pizzas[0];
+  const rest = pizzas.slice(1);
+
+  return (
+    <HeroSvg label={label}>
+      <HeroBoard active={hasAny} />
+      {first && (
+        <g
+          key={first.key}
+          className="deal-part"
+          data-step-key={first.key}
+          data-state="filled"
+          data-item-id={first.item.id}
+          data-label={first.item.name}
+          aria-hidden="true"
+        >
+          <Layer i={0}>
+            <circle cx="60" cy="62" r="48" fill={C.deep} />
+            <circle cx="60" cy="62" r="42.5" fill={C.cream} strokeDasharray="2 7" strokeWidth="1.8" />
+          </Layer>
+          <Layer i={1}>
+            <circle cx="60" cy="62" r="35.5" fill={bbq ? C.goldDeep : C.gold} fillOpacity={bbq ? 0.32 : 0.28} />
+          </Layer>
+          <Layer i={2}>
+            <path d="M31 52 Q38 36 54 31 Q74 24 88 39 Q99 53 93 70 Q87 88 68 92 Q45 96 34 80 Q25 65 31 52 Z" fill={C.paper} />
+            <path d="M46 42 q5 -3 8 1 M72 45 q5 0 6 5 M61 76 q5 4 10 0" strokeOpacity="0.3" strokeWidth="1.8" />
+          </Layer>
+          <Layer i={4}>{pizzaToppingNodes(first.item, 0, pizzas.length)}</Layer>
+        </g>
+      )}
+      {rest.map((slot, index) => (
+        <g
+          key={slot.key}
+          className="deal-part"
+          data-step-key={slot.key}
+          data-state="filled"
+          data-item-id={slot.item.id}
+          data-label={slot.item.name}
+          aria-hidden="true"
+        >
+          <Layer i={5 + index}>{pizzaToppingNodes(slot.item, index + 1, pizzas.length)}</Layer>
+        </g>
+      ))}
+      {first && (
+        <Layer key="slice-lines" i={3}>
+          {PIZZA_SLICE_LINES}
+        </Layer>
+      )}
+      {parts.map((slot) => {
+        const [x, y, w, h] = scene.parts[slot.key];
+        if (slot.item) {
+          return (
+            <g
+              key={slot.key}
+              className="deal-part"
+              data-step-key={slot.key}
+              data-state="filled"
+              data-item-id={slot.item.id}
+              data-label={slot.item.name}
+              aria-hidden="true"
+            >
+              <ArtPart kind={slot.kind} item={slot.item} x={x} y={y} w={w} h={h} />
+            </g>
+          );
+        }
+        if (pending && pending.key === slot.key) {
+          return (
+            <g key={slot.key} className="deal-part" data-step-key={slot.key} data-state="pending">
+              <GhostPart kind={kindFromStepKey(slot.key)} x={x} y={y} w={w} h={h} backdrop={hasAny} />
+            </g>
+          );
+        }
+        return null;
+      })}
+      {pendingGather && (
+        <g key={pendingGather.key} className="deal-part" data-step-key={pendingGather.key} data-state="pending">
+          {first ? (
+            <g className="deal-ghost">
+              {PIZZA_SPOTS.slice(0, 8).map(([x, y], i) => (
+                <circle
+                  key={i}
+                  cx={x}
+                  cy={y}
+                  r="6.5"
+                  strokeWidth="2.2"
+                  style={{ fill: C.paper, fillOpacity: 0.7 }}
+                />
+              ))}
+            </g>
+          ) : (
+            <GhostPart kind="pizza" />
+          )}
+        </g>
+      )}
+    </HeroSvg>
   );
 }
 
@@ -534,7 +781,43 @@ function GarlicBreadArt({ item }) {
 /*  Burger (exploded layer stack: bun, patty, cheese, salad, top bun)  */
 /* ------------------------------------------------------------------ */
 
-function BurgerArt({ item }) {
+function bunBottomLayer() {
+  return {
+    id: 'bun-bottom',
+    h: 18,
+    render: (y) => (
+      <>
+        <path
+          d={`M24 ${y + 2} Q24 ${y + 16} 40 ${y + 18} H80 Q96 ${y + 16} 96 ${y + 2} Q96 ${y - 2} 88 ${y - 2} H32 Q24 ${y - 2} 24 ${y + 2} Z`}
+          fill={C.deep}
+        />
+        <path d={`M32 ${y + 7} H88`} strokeOpacity="0.32" strokeWidth="1.6" />
+      </>
+    ),
+  };
+}
+
+function bunTopLayer() {
+  return {
+    id: 'bun-top',
+    h: 26,
+    render: (y) => (
+      <>
+        <path
+          d={`M24 ${y + 26} Q24 ${y + 5} 44 ${y + 2} Q60 ${y - 3} 76 ${y + 2} Q95 ${y + 5} 96 ${y + 26} Z`}
+          fill={C.goldLight}
+          fillOpacity="0.5"
+        />
+        <path
+          d={`M38 ${y + 11} q2 -2 4 0 M56 ${y + 7} q2 -2 4 0 M74 ${y + 12} q2 -2 4 0 M48 ${y + 19} q2 -2 4 0 M68 ${y + 20} q2 -2 4 0`}
+          strokeWidth="1.7"
+        />
+      </>
+    ),
+  };
+}
+
+function burgerFillings(item) {
   const name = item.name.toLowerCase();
   const desc = (item.description || '').toLowerCase();
   const text = `${name} ${desc}`;
@@ -555,20 +838,6 @@ function BurgerArt({ item }) {
   const sauce = /mayo|mayonnaise|ketchup|burger sauce/.test(desc);
 
   const stack = [];
-
-  stack.push({
-    id: 'bun-bottom',
-    h: 18,
-    render: (y) => (
-      <>
-        <path
-          d={`M24 ${y + 2} Q24 ${y + 16} 40 ${y + 18} H80 Q96 ${y + 16} 96 ${y + 2} Q96 ${y - 2} 88 ${y - 2} H32 Q24 ${y - 2} 24 ${y + 2} Z`}
-          fill={C.deep}
-        />
-        <path d={`M32 ${y + 7} H88`} strokeOpacity="0.32" strokeWidth="1.6" />
-      </>
-    ),
-  });
 
   const pushBeefPatty = () => {
     stack.push({
@@ -762,37 +1031,139 @@ function BurgerArt({ item }) {
     });
   }
 
-  stack.push({
-    id: 'bun-top',
-    h: 26,
-    render: (y) => (
-      <>
-        <path
-          d={`M24 ${y + 26} Q24 ${y + 5} 44 ${y + 2} Q60 ${y - 3} 76 ${y + 2} Q96 ${y + 5} 96 ${y + 26} Z`}
-          fill={C.goldLight}
-          fillOpacity="0.5"
-        />
-        <path
-          d={`M38 ${y + 11} q2 -2 4 0 M56 ${y + 7} q2 -2 4 0 M74 ${y + 12} q2 -2 4 0 M48 ${y + 19} q2 -2 4 0 M68 ${y + 20} q2 -2 4 0`}
-          strokeWidth="1.7"
-        />
-      </>
-    ),
-  });
+  return stack;
+}
 
+function layoutStack(stack, centerY) {
   const total = stack.reduce((sum, layer) => sum + layer.h, 0);
-  let bottom = 60 + total / 2;
-  const rendered = stack.map((layer, idx) => {
-    const y = bottom - layer.h;
-    bottom = y;
-    return (
-      <Layer key={layer.id} i={idx}>
-        {layer.render(y, layer.h)}
-      </Layer>
-    );
-  });
+  let cursor = centerY - total / 2;
+  return {
+    bottom: centerY + total / 2,
+    placed: stack.map((layer) => {
+      const y = cursor;
+      cursor += layer.h;
+      return { layer, y };
+    }),
+  };
+}
 
-  return <ArtFrame label={item.name}>{rendered}</ArtFrame>;
+function BurgerArt({ item }) {
+  const stack = [bunBottomLayer(), ...burgerFillings(item), bunTopLayer()];
+  const { placed } = layoutStack(stack, 60);
+  return (
+    <ArtFrame label={item.name}>
+      {placed.map(({ layer, y }, idx) => (
+        <Layer key={layer.id} i={idx}>
+          {layer.render(y, layer.h)}
+        </Layer>
+      ))}
+    </ArtFrame>
+  );
+}
+
+/* One big burger: every picked burger stacks its own fillings under the same
+   top bun, and the next pick shows as an empty layer outline in that stack. */
+function BurgerHero({ slots, pending, label }) {
+  const filled = slots.filter((slot) => slot.item);
+
+  if (filled.length === 0) {
+    return (
+      <HeroSvg label={label}>
+        <g
+          key={(pending || slots[0]).key}
+          className="deal-part"
+          data-step-key={(pending || slots[0]).key}
+          data-state="pending"
+        >
+          <g className="deal-ghost">{GHOST_SHAPES.burger}</g>
+        </g>
+      </HeroSvg>
+    );
+  }
+
+  const stack = [bunBottomLayer()];
+  filled.forEach((slot) => {
+    burgerFillings(slot.item).forEach((layer) => {
+      stack.push({ ...layer, id: `${slot.key}-${layer.id}`, partKey: slot.key, item: slot.item });
+    });
+  });
+  if (pending) stack.push({ id: `pending-${pending.key}`, h: 15, partKey: pending.key, pending: true });
+  stack.push(bunTopLayer());
+
+  const stackHeight = stack.reduce((sum, layer) => sum + layer.h, 0);
+  const viewH = Math.max(120, stackHeight + 22);
+  const { placed, bottom } = layoutStack(stack, viewH / 2);
+  const parts = [];
+  let current = null;
+  const flush = () => {
+    if (current) {
+      parts.push(current);
+      current = null;
+    }
+  };
+  placed.forEach(({ layer, y }) => {
+    if (!layer.partKey) {
+      flush();
+      parts.push({ base: true, layer, y });
+      return;
+    }
+    if (!current || current.key !== layer.partKey) {
+      flush();
+      current = { key: layer.partKey, item: layer.item, pending: !!layer.pending, layers: [] };
+    }
+    current.layers.push({ layer, y });
+  });
+  flush();
+
+  let layerIdx = 0;
+  return (
+    <HeroSvg label={label} viewBox={`0 0 120 ${viewH}`}>
+      <ellipse cx="60" cy={bottom - 2} rx="46" ry="6" fill={C.paper} strokeWidth="2" />
+      {parts.map((part) => {
+        if (part.base) {
+          const { layer, y } = part;
+          return (
+            <Layer key={layer.id} i={layerIdx++}>
+              {layer.render(y, layer.h)}
+            </Layer>
+          );
+        }
+        if (part.pending) {
+          const { layer, y } = part.layers[0];
+          return (
+            <g
+              key={part.key}
+              className="deal-part"
+              data-step-key={part.key}
+              data-state="pending"
+              aria-hidden="true"
+            >
+              <g className="deal-ghost">
+                <rect x="27" y={y + 1} width="66" height={layer.h - 3} rx="6" />
+              </g>
+            </g>
+          );
+        }
+        return (
+          <g
+            key={part.key}
+            className="deal-part"
+            data-step-key={part.key}
+            data-state="filled"
+            data-item-id={part.item.id}
+            data-label={part.item.name}
+            aria-hidden="true"
+          >
+            {part.layers.map(({ layer, y }) => (
+              <Layer key={layer.id} i={layerIdx++}>
+                {layer.render(y, layer.h)}
+              </Layer>
+            ))}
+          </g>
+        );
+      })}
+    </HeroSvg>
+  );
 }
 
 /* ------------------------------------------------------------------ */
@@ -1012,6 +1383,143 @@ function BiryaniArt({ item }) {
         <path d="M46 26 q-6 -7 0 -14 M64 22 q6 -7 0 -14" strokeOpacity="0.35" strokeWidth="1.8" />
       </Layer>
     </ArtFrame>
+  );
+}
+
+const BIRYANI_MEAT_SPOTS = [
+  [[44, 55], [62, 48], [76, 57], [54, 63]],
+  [[38, 60], [56, 43], [72, 64], [82, 52]],
+];
+const BIRYANI_PRAWN_SPOTS = [
+  [[44, 56, -12], [62, 48, 10], [76, 58, -6]],
+  [[50, 59, 14], [68, 53, -10], [82, 58, 6]],
+];
+const BIRYANI_GARNISH_SHIFT = ['', 'translate(6 3) rotate(8 60 50)'];
+
+function BiryaniProtein({ item, variant = 0 }) {
+  const name = item.name.toLowerCase();
+  const prawn = name.includes('prawn');
+  const lamb = name.includes('lamb');
+  const mixed = item.id === 199;
+  const protein = prawn ? 'prawn' : lamb ? 'lamb' : 'chicken';
+  if (protein === 'prawn') {
+    return (
+      <>
+        {BIRYANI_PRAWN_SPOTS[variant % 2].map(([x, y, r], i) => (
+          <path
+            key={i}
+            transform={`translate(${x} ${y}) rotate(${r})`}
+            d="M-7 2 Q-6 -6 1 -6 Q7 -6 7 0 Q7 4 3 4 Q0 4 0 1 Q0 -2 -2 0 Q-4 2 -7 2 Z"
+            fill={C.goldLight}
+            fillOpacity="0.8"
+          />
+        ))}
+      </>
+    );
+  }
+  return (
+    <>
+      {BIRYANI_MEAT_SPOTS[variant % 2].map(([x, y], i) => {
+        const dark = protein === 'lamb' || (mixed && i % 2 === 1);
+        return (
+          <path
+            key={i}
+            transform={`translate(${x} ${y}) rotate(${i * 18 - 20 + variant * 25})`}
+            d="M-7 -3 Q0 -7 7 -3 Q9 3 3 6 Q-5 7 -8 2 Z"
+            fill={dark ? C.goldDeep : C.goldLight}
+            fillOpacity={dark ? 0.5 : 0.75}
+          />
+        );
+      })}
+    </>
+  );
+}
+
+function BiryaniGarnish() {
+  return (
+    <>
+      <path d="M38 50 q8 -6 16 -3 M60 42 q9 -4 16 2" strokeWidth="2" stroke={C.gold} />
+      <path d="M50 36 q8 4 16 0" strokeWidth="1.6" stroke={C.gold} strokeOpacity="0.7" />
+      <circle cx="50" cy="58" r="1.8" fill={C.goldLight} />
+      <circle cx="68" cy="54" r="1.8" fill={C.goldLight} />
+      <circle cx="84" cy="62" r="1.8" fill={C.goldLight} />
+      <path d="M58 62 q3 -6 8 -3 q-2 6 -8 3 Z" fill={C.goldLight} fillOpacity="0.7" strokeWidth="1.7" />
+    </>
+  );
+}
+
+/* One big biryani handi: each picked biryani adds its own protein pieces and
+   garnish onto the same rice mound. */
+function BiryaniHero({ slots, pending, label }) {
+  const filled = slots.filter((slot) => slot.item);
+  const hasAny = filled.length > 0;
+
+  return (
+    <HeroSvg label={label}>
+      {hasAny && (
+        <>
+          <Layer key="b-plate" i={0}>
+            <ellipse cx="60" cy="103" rx="40" ry="6" fill={C.paper} />
+          </Layer>
+          <Layer key="b-handi" i={1}>
+            <path d="M23 66 Q25 100 60 100 Q95 100 97 66 Z" fill={C.deep} />
+            <path d="M20 72 q-8 4 0 10 M100 72 q8 4 0 10" strokeWidth="2" />
+            <path d="M27 80 Q42 86 60 86 Q78 86 93 80" strokeOpacity="0.3" strokeWidth="1.6" />
+          </Layer>
+          <Layer key="b-rice" i={2}>
+            <path d="M27 66 Q31 44 47 38 Q58 28 70 35 Q89 42 93 66 Z" fill={C.paper} />
+            <path
+              d="M40 54 l4 -3 M52 46 l4 -3 M64 43 l4 -3 M76 51 l4 -3 M47 61 l4 -3 M70 59 l4 -3"
+              strokeWidth="1.5"
+              strokeOpacity="0.4"
+            />
+          </Layer>
+        </>
+      )}
+      {filled.map((slot, k) => (
+        <g
+          key={slot.key}
+          className="deal-part"
+          data-step-key={slot.key}
+          data-state="filled"
+          data-item-id={slot.item.id}
+          data-label={slot.item.name}
+          aria-hidden="true"
+        >
+          <Layer i={3 + k * 2}>
+            <BiryaniProtein item={slot.item} variant={k} />
+          </Layer>
+          <Layer i={4 + k * 2}>
+            <g transform={BIRYANI_GARNISH_SHIFT[k % 2] || undefined}>
+              <BiryaniGarnish />
+            </g>
+          </Layer>
+        </g>
+      ))}
+      {hasAny && (
+        <Layer key="b-steam" i={3 + filled.length * 2}>
+          <path d="M46 26 q-6 -7 0 -14 M64 22 q6 -7 0 -14" strokeOpacity="0.35" strokeWidth="1.8" />
+        </Layer>
+      )}
+      {pending && (
+        <g
+          key={pending.key}
+          className="deal-part"
+          data-step-key={pending.key}
+          data-state="pending"
+          aria-hidden="true"
+        >
+          {hasAny ? (
+            <g className="deal-ghost">
+              <path d="M34 58 Q30 34 60 22 Q90 34 86 58" />
+              <path d="M46 18 q-6 -7 0 -14 M68 18 q6 -7 0 -14" />
+            </g>
+          ) : (
+            <GhostPart kind="biryani" />
+          )}
+        </g>
+      )}
+    </HeroSvg>
   );
 }
 
@@ -2037,24 +2545,6 @@ const GHOST_SHAPES = {
   ),
 };
 
-function GhostArt({ kind }) {
-  return (
-    <svg
-      viewBox="0 0 120 120"
-      className="deal-ghost"
-      aria-hidden="true"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeDasharray="5 5"
-    >
-      {GHOST_SHAPES[kind] || GHOST_SHAPES.plate}
-    </svg>
-  );
-}
-
 /* ------------------------------------------------------------------ */
 /*  Mini extra glyphs ("Also included")                                */
 /* ------------------------------------------------------------------ */
@@ -2219,6 +2709,72 @@ function renderArt(kind, item) {
   }
 }
 
+/* One big platter: every picked option sits on the same platter as a part,
+   with the next pick outlined where it will land. */
+function PlatterHero({ slots, pending, scene, label }) {
+  const hasAny = slots.some((slot) => slot.item);
+  const partBox = (key) => scene.parts?.[key] || [8, 8, 104, 104];
+
+  return (
+    <HeroSvg label={label}>
+      <PlatterBase active={hasAny} />
+      {slots.map((slot) => {
+        const [x, y, w, h] = partBox(slot.key);
+        if (slot.item) {
+          return (
+            <g
+              key={slot.key}
+              className="deal-part"
+              data-step-key={slot.key}
+              data-state="filled"
+              data-item-id={slot.item.id}
+              data-label={slot.item.name}
+              aria-hidden="true"
+            >
+              <ArtPart kind={slot.kind} item={slot.item} x={x} y={y} w={w} h={h} />
+            </g>
+          );
+        }
+        if (pending && pending.key === slot.key) {
+          return (
+            <g key={slot.key} className="deal-part" data-step-key={slot.key} data-state="pending">
+              <GhostPart kind={kindFromStepKey(slot.key)} x={x} y={y} w={w} h={h} backdrop={hasAny} />
+            </g>
+          );
+        }
+        return null;
+      })}
+    </HeroSvg>
+  );
+}
+
+/* One big single-dish deal (pizza box, wrap box, etc.). */
+function SingleHero({ slot, pendingKey, label }) {
+  return (
+    <HeroSvg label={label}>
+      {slot.item ? (
+        <g
+          key={slot.item.id}
+          className="deal-part"
+          data-step-key={slot.key}
+          data-state="filled"
+          data-item-id={slot.item.id}
+          data-label={slot.item.name}
+          aria-hidden="true"
+        >
+          {renderArt(slot.kind, slot.item)}
+        </g>
+      ) : (
+        slot.key === pendingKey && (
+          <g key={slot.key} className="deal-part" data-step-key={slot.key} data-state="pending">
+            <GhostPart kind={kindFromStepKey(slot.key)} />
+          </g>
+        )
+      )}
+    </HeroSvg>
+  );
+}
+
 export function DealBuildPreview({ deal, selections }) {
   const config = DEAL_PREVIEW_CONFIG[deal.id] || { slots: deal.steps.map((step) => step.key), extras: [] };
   const slots = config.slots.map((key) => {
@@ -2226,19 +2782,56 @@ export function DealBuildPreview({ deal, selections }) {
     const item = raw ? menuItemMap[Number(raw)] : null;
     return { key, item, kind: kindForSlot(key, item) };
   });
+  const scene = DEAL_SCENES[deal.id] || { hero: slots.length === 1 ? 'single' : 'platter' };
   const extras = config.extras || [];
   const total = slots.length;
   const filled = slots.filter((slot) => slot.item).length;
   const ratio = total ? filled / total : 0;
   const complete = total > 0 && filled === total;
-  const layout = layoutForDeal(deal.id, total);
   const picked = slots.filter((slot) => slot.item);
   // Reveal one outline at a time: only the next option waiting to be picked
-  // shows a dashed ghost, and picking it adds the next related outline.
-  const nextPendingKey = slots.find((slot) => !slot.item)?.key ?? null;
+  // shows a dashed outline, and picking it adds the next outline on the hero.
+  const pending = slots.find((slot) => !slot.item) ?? null;
+  const nextPendingKey = pending?.key ?? null;
+  const gather = scene.gather || [];
+  const gatherPending = pending && gather.includes(pending.key) ? pending : null;
+  const heroLabel = picked.length
+    ? `${deal.title} build: ${picked.map((slot) => slot.item.name).join(', ')}`
+    : `${deal.title} build: empty outline`;
+
+  let heroNode;
+  if (scene.hero === 'pizza') {
+    heroNode = <PizzaHero slots={slots} pending={pending} scene={scene} label={heroLabel} />;
+  } else if (scene.hero === 'burger') {
+    heroNode = (
+      <BurgerHero
+        slots={slots.filter((slot) => gather.includes(slot.key))}
+        pending={gatherPending}
+        label={heroLabel}
+      />
+    );
+  } else if (scene.hero === 'biryani') {
+    heroNode = (
+      <BiryaniHero
+        slots={slots.filter((slot) => gather.includes(slot.key))}
+        pending={gatherPending}
+        label={heroLabel}
+      />
+    );
+  } else if (scene.hero === 'platter') {
+    heroNode = <PlatterHero slots={slots} pending={pending} scene={scene} label={heroLabel} />;
+  } else {
+    heroNode = <SingleHero slot={slots[0]} pendingKey={nextPendingKey} label={heroLabel} />;
+  }
 
   return (
-    <div className="deal-preview" data-complete={complete ? 'true' : 'false'} data-total={total} data-filled={filled}>
+    <div
+      className="deal-preview"
+      data-complete={complete ? 'true' : 'false'}
+      data-total={total}
+      data-filled={filled}
+      data-hero={scene.hero}
+    >
       <div className="deal-preview-head">
         <span className="deal-preview-kicker">
           <ChefHat size={14} aria-hidden="true" />
@@ -2253,27 +2846,9 @@ export function DealBuildPreview({ deal, selections }) {
       </div>
       <div className="deal-preview-stage" role="group" aria-label={`${deal.title} live build preview`}>
         <div className="deal-board">
-          {slots.map((slot, index) => {
-            if (!slot.item && slot.key !== nextPendingKey) return null;
-            const [x, y, w, h] = layout[index] || layout[layout.length - 1];
-            return (
-              <div
-                key={slot.key}
-                className={`deal-piece ${slot.item ? 'is-filled' : 'is-pending'}`}
-                data-step-key={slot.key}
-                data-state={slot.item ? 'filled' : 'pending'}
-                style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%` }}
-              >
-                {slot.item ? (
-                  <div key={slot.item.id} className="deal-piece-art">
-                    {renderArt(slot.kind, slot.item)}
-                  </div>
-                ) : (
-                  <GhostArt kind={kindFromStepKey(slot.key)} />
-                )}
-              </div>
-            );
-          })}
+          <div className="deal-hero" data-hero={scene.hero}>
+            {heroNode}
+          </div>
         </div>
       </div>
       {picked.length > 0 && (
@@ -2302,7 +2877,7 @@ export function DealBuildPreview({ deal, selections }) {
       <p className={`deal-preview-hint ${complete ? 'is-complete' : ''}`} aria-live="polite">
         {complete
           ? 'Build complete — your deal is ready for the basket.'
-          : 'Pick an option and its layers appear here, one by one.'}
+          : 'Pick an option and its parts are added to the picture, one by one.'}
       </p>
     </div>
   );

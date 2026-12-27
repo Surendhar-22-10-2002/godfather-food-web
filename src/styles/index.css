@@ -3129,29 +3129,37 @@
     inset: 0;
   }
 
-  .deal-piece {
+  .deal-hero {
     position: absolute;
+    inset: 0;
     display: flex;
     align-items: center;
     justify-content: center;
     color: var(--color-forest);
   }
 
-  .deal-piece-art {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-
-  .deal-piece svg {
+  .deal-hero-svg {
     display: block;
     width: 100%;
     height: 100%;
     overflow: visible;
   }
 
+  .deal-hero-svg svg {
+    overflow: visible;
+  }
+
+  .deal-part {
+    color: var(--color-forest);
+  }
+
   .deal-ghost {
     opacity: 0.52;
+    fill: none;
+    stroke: currentColor;
+    stroke-dasharray: 5 5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   .deal-art-layer {
